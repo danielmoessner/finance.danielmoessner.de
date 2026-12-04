@@ -6,13 +6,13 @@
   "author": "danielmoessner",
   "license": "UNLICENSED",
   "dependencies": {
-    "@amcharts/amcharts5": "==5.24.*",
-    "@rollup/plugin-commonjs": "==29.0.*",
-    "@rollup/plugin-node-resolve": "==16.0.*",
-    "@rollup/plugin-terser": "==1.0.*",
+    "@amcharts/amcharts5": "==5.*",
+    "@rollup/plugin-commonjs": "==29.*",
+    "@rollup/plugin-node-resolve": "==16.*",
+    "@rollup/plugin-terser": "==1.*",
     "@tailwindcss/cli": "==4.*",
-    "cross-env": "==10.1.*",
-    "rollup": "==4.68.*",
+    "cross-env": "==10.*",
+    "rollup": "==4.*",
     "tailwindcss": "==4.*"
   },
   "overrides": {
