@@ -40,6 +40,23 @@ border-transparent bg-transparent text-secondary hover:underline
             data-modal-target="{{ target }}"
             data-action="{{ action }}">{{ text }}</button>
 {% endmacro %}
+{% macro splitModalButton(text, target, action, option_text, option_target, option_action, aria_label="More actions") %}
+    <div class="inline-flex">
+        {{ modalButton(text, target, action, "rounded-l-md rounded-r-none") }}
+        <button type="button"
+                class="dropdown-toggle {{ btn() }} {{ btn_sm() }} {{ btn_info() }} rounded-l-none! rounded-r-md -ml-px px-2 border-l-black/20!"
+                data-dropdown-toggle
+                aria-label="{{ aria_label }}"
+                aria-haspopup="true"
+                aria-expanded="false"></button>
+        <div class="dropdown-menu" data-dropdown-menu>
+            <a class="dropdown-item"
+               href="#"
+               data-modal-target="{{ option_target }}"
+               data-action="{{ option_action }}">{{ option_text }}</a>
+        </div>
+    </div>
+{% endmacro %}
 {% macro postButton(text, action, csrf_token) %}
     <form action="{{ action }}" method="post">
         <button class="{{ btn() }} {{ btn_sm() }} {{ btn_secondary() }}" type="submit">{{ text }}</button>

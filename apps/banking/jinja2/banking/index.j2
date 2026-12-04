@@ -44,8 +44,7 @@
                         <td class="text-end">{{ account.get_stats()['Balance'] }}</td>
                         <td>
                             <div class="flex items-center justify-end gap-1">
-                                {{ bg.modalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string) }}
-                                {{ bg.modalButton("Edit", "#editAccount", url("banking:edit_account", args=[account.pk]) ) }}
+                                {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Edit", "#editAccount", url("banking:edit_account", args=[account.pk]), "More account actions") }}
                                 {{ bg.hrefButton("Open", url("banking:account", args=[account.pk]) +"?tab=changes" ) }}
                             </div>
                         </td>

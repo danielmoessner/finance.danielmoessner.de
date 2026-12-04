@@ -71,8 +71,7 @@
                     <th class="text-end" scope="col">Change</th>
                     <th class="text-end" scope="col">Balance</th>
                     <th class="text-end" scope="col">
-                        {{ bg.modalButton("Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string ) }}
-                        {{ bg.modalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string) }}
+                        {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
                     </th>
                 </tr>
             </thead>
@@ -86,8 +85,7 @@
                         <td class="text-end">{{ change.get_stats()['Balance'] }}</td>
                         <td>
                             <div class="flex justify-end gap-1">
-                                {{ bg.modalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]) ) }}
-                                {{ bg.modalButton("Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]) ) }}
+                                {{ bg.splitModalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]), "Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]), "More change actions") }}
                             </div>
                         </td>
                     </tr>
@@ -99,8 +97,7 @@
                 </tr>
                 <tr>
                     <td colspan="6">
-                        {{ bg.modalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string) }}
-                        {{ bg.modalButton("Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string ) }}
+                        {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
                     </td>
                 </tr>
             </tbody>

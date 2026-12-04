@@ -61,8 +61,7 @@
                         <td>
                             <div class="flex justify-end gap-1">
                                 {{ bg.modalButton("C", "#combineChange", url("banking:combine_change", args=[change.pk]) ) }}
-                                {{ bg.modalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]) ) }}
-                                {{ bg.modalButton("Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]) ) }}
+                                {{ bg.splitModalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]), "Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]), "More change actions") }}
                             </div>
                         </td>
                     </tr>
