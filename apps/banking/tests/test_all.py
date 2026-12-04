@@ -239,6 +239,36 @@ class ViewsTestCase(TestCase):
         response = self.client.get("{}?tab=changes".format(url))
         self.assertEqual(response.status_code, 200)
 
+    def test_account_change_search_matches_category_description_and_amount(self):
+        self.client = Client()
+        self.client.login(username="dummy", password="test")
+        depot = self.user.banking_depots.get(is_active=True)
+        account = depot.accounts.first()
+        assert account is not None
+        category = create_category(depot, name="Search target category")
+        change = create_change(
+            depot,
+            account=account,
+            category=category,
+            date=timezone.now(),
+            change=Decimal("876543.21"),
+            description="unique-search-description",
+        )
+        url = reverse_lazy("banking:account", args=[account.pk])
+
+        for search_query in (
+            "Search target category",
+            "unique-search-description",
+            "876543.21",
+        ):
+            response = self.client.get(
+                url, {"tab": "changes", "q": search_query}
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                [item.pk for item in response.context["changes"]], [change.pk]
+            )
+
     def test_import_preview_does_not_show_midnight_for_date_only_transactions(self):
         self.client = Client()
         self.client.force_login(self.user)

@@ -1,6 +1,8 @@
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import CharField, Q
+from django.db.models.functions import Cast
 from django.shortcuts import HttpResponse
 from django.views import generic
 
@@ -114,8 +116,8 @@ class AccountView(GetUserMixin, TabContextMixin, generic.DetailView):
         show = self.request.GET.get("show", 30)
         return int(show)
 
-    def get_context_show(self, show: int) -> str | None:
-        if show >= self.object.changes.count():
+    def get_context_show(self, show: int, changes_count: int) -> str | None:
+        if show >= changes_count:
             return None
         return str(show + 100)
 
@@ -127,12 +129,22 @@ class AccountView(GetUserMixin, TabContextMixin, generic.DetailView):
             context["stats"] = self.object.get_stats()
         if self.tab == "changes":
             show = self.get_show()
-            context["changes"] = list(
-                self.object.changes.order_by("-date", "-pk").select_related("category")[
-                    :show
-                ]
+            search_query = self.request.GET.get("q", "").strip()
+            changes = self.object.changes.order_by("-date", "-pk").select_related(
+                "category"
             )
-            context["show"] = self.get_context_show(show)
+            if search_query:
+                changes = changes.annotate(
+                    amount_text=Cast("change", output_field=CharField())
+                ).filter(
+                    Q(category__name__icontains=search_query)
+                    | Q(description__icontains=search_query)
+                    | Q(amount_text__icontains=search_query)
+                )
+            changes_count = changes.count()
+            context["changes"] = list(changes[:show])
+            context["search_query"] = search_query
+            context["show"] = self.get_context_show(show, changes_count)
         if self.tab == "import" and hasattr(self.object, "comdirect_import"):
             context["import_type"] = "comdirect"
             comdirect_import = self.object.comdirect_import

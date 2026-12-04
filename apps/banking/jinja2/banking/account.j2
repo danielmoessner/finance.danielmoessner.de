@@ -65,6 +65,27 @@
         <div class="table-scroll mb-12"><table class="data-table">
             <thead>
                 <tr>
+                    <th class="whitespace-normal text-start font-normal" colspan="6">
+                        <div class="w-full max-w-3xl">
+                            <form class="djangoform flex items-center gap-2"
+                                  method="get"
+                                  action="{{ url('banking:account', args=[account.pk]) }}">
+                                <input type="hidden" name="tab" value="changes">
+                                <input class="min-w-0 flex-1"
+                                       type="search"
+                                       name="q"
+                                       value="{{ search_query }}"
+                                       placeholder="Search category, description, or amount"
+                                       aria-label="Search changes">
+                                {{ bg.submitButton("Search") }}
+                                {% if search_query %}
+                                    {{ bg.quietLink("Clear", url('banking:account', args=[account.pk]) + "?tab=changes") }}
+                                {% endif %}
+                            </form>
+                        </div>
+                    </th>
+                </tr>
+                <tr>
                     <th scope="col">Date</th>
                     <th scope="col">Category</th>
                     <th scope="col">Description</th>
@@ -92,7 +113,7 @@
                 {% endfor %}
                 <tr id="load-more">
                     {% if show %}
-                        <td colspan="6">{{ bg.hrefButton("Load More", request.path + '?tab=changes&show=' + show + '#load-more') }}</td>
+                        <td colspan="6">{{ bg.hrefButton("Load More", request.path + '?tab=changes&show=' + show + ('&q=' + search_query|urlencode if search_query else '') + '#load-more') }}</td>
                     {% endif %}
                 </tr>
                 <tr>
