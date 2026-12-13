@@ -72,6 +72,14 @@ class ViewsTestCase(TestCase):
         self.user.save()
         self.user.create_random_banking_data()
 
+    def test_change_description_preview_shows_only_first_line(self):
+        change = Change(description="First line\nSecond line")
+        self.assertEqual(change.get_description(), "First line")
+
+        long_line = "x" * 40
+        change.description = f"{long_line}\nSecond line"
+        self.assertEqual(change.get_description(), f"{long_line[:35]}...")
+
     def test_index_view(self):
         self.client = Client()
         self.client.login(username="dummy", password="test")

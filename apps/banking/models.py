@@ -539,9 +539,9 @@ class Change(models.Model):
         return {"Balance": balance}
 
     def get_description(self):
-        description = self.description
-        if len(str(self.description)) > 35:
-            description = self.description[:35] + "..."
+        description = self.description.splitlines()[0] if self.description else ""
+        if len(description) > 35:
+            description = description[:35] + "..."
         return description
 
     # setters
