@@ -86,19 +86,19 @@ class ViewsTestCase(StandardSetUpTestCase):
             "flows",
             "charts",
         ]:
-            response = self.client.get("{}?tab={}".format(url, tab))
+            response = self.client.get(f"{url}?tab={tab}")
             self.assertEqual(response.status_code, 200)
 
     def test_account_view(self):
         url = reverse_lazy("crypto:account", args=[self.depot.accounts.first().pk])
         for tab in ["", "stats", "assets", "trades", "transactions", "flows"]:
-            response = self.client.get("{}?tab={}".format(url, tab))
+            response = self.client.get(f"{url}?tab={tab}")
             self.assertEqual(response.status_code, 200)
 
     def test_asset_view(self):
         url = reverse_lazy("crypto:asset", args=[self.depot.assets.first().pk])
         for tab in ["", "stats", "prices", "trades", "transactions"]:
-            response = self.client.get("{}?tab={}".format(url, tab))
+            response = self.client.get(f"{url}?tab={tab}")
             self.assertEqual(response.status_code, 200)
 
 
@@ -221,7 +221,7 @@ class FormValidationTestCase(StandardSetUpTestCase):
 
     def test_trade_form_allowing_amount_change(self):
         self.create_flow(20, 1000, self.account)
-        btc, created = self.depot.assets.get_or_create(symbol="BTC")
+        btc, _ = self.depot.assets.get_or_create(symbol="BTC")
         eur = self.depot.assets.get(symbol="EUR")
         trade = self.create_trade(10, self.account, 1, btc, 900, eur)
         trade_new = TradeForm(
@@ -269,7 +269,7 @@ class FormValidationTestCase(StandardSetUpTestCase):
 
     def test_no_trade_transaction_or_flow_on_the_same_account_and_date(self):
         flow = self.create_flow(10, 1000, self.account)
-        btc, created = self.depot.assets.get_or_create(symbol="BTC")
+        btc, _ = self.depot.assets.get_or_create(symbol="BTC")
         eur = self.depot.assets.get(symbol="EUR")
         account2 = Account.objects.create(depot=self.depot, name="acc2")
         flow = self.create_flow(10, 1000, account2)
@@ -317,7 +317,7 @@ class FormValidationTestCase(StandardSetUpTestCase):
 
     def test_trade_form_not_allowing_more_sell_asset_than_what_is_available(self):
         self.create_flow(20, 1000, self.account)
-        btc, created = self.depot.assets.get_or_create(symbol="BTC")
+        btc, _ = self.depot.assets.get_or_create(symbol="BTC")
         eur = self.depot.assets.get(symbol="EUR")
         # test you can not sell asset that you don't have
         with self.assertRaises(ValueError):

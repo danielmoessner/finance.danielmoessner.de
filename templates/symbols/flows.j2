@@ -1,18 +1,20 @@
 {% if tab=="flows" %}
-    <div class="table-scroll mb-4"><table class="data-table">
-        <thead>
-            <tr>
-                <th scope="col">Date</th>
-                <th class="text-end" scope="col">Flow</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for flow in flows() %}
+    <div class="table-scroll mb-4">
+        <table class="data-table">
+            <thead>
                 <tr>
-                    <td>{{ flow[0].strftime("%d.%m.%Y") }}</td>
-                    <td class="text-end">{{ "%.2f"|format(flow[1]) }}</td>
+                    <th scope="col">Date</th>
+                    <th class="text-end" scope="col">Flow</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table></div>
+            </thead>
+            <tbody>
+                {% for flow in flows() %}
+                    <tr>
+                        <td>{{ flow[0].strftime("%d.%m.%Y") }}</td>
+                        <td class="text-end">{{ "%.2f"|format(flow[1]) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endif %}

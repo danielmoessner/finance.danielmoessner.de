@@ -1,4 +1,4 @@
-from typing import Callable
+from collections.abc import Callable
 
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import UserPassesTestMixin

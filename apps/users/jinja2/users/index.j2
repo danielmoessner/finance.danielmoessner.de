@@ -8,11 +8,11 @@
 {% block main %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Start", request.path + '?tab=stats', active=(tab=='stats') ) }}
-            {{ bg.hrefButton("Banking", request.path + '?tab=banking', active=(tab=='banking') ) }}
-            {{ bg.hrefButton("Crypto", request.path + '?tab=crypto', active=(tab=='crypto') ) }}
-            {{ bg.hrefButton("Alternative", request.path + '?tab=alternative', active=(tab=='alternative') ) }}
-            {{ bg.hrefButton('Stocks', request.path + '?tab=stocks', active=(tab=='stocks') ) }}
+            {{ bg.hrefButton("Start", request.path + '?tab=stats', active=(tab=='stats')) }}
+            {{ bg.hrefButton("Banking", request.path + '?tab=banking', active=(tab=='banking')) }}
+            {{ bg.hrefButton("Crypto", request.path + '?tab=crypto', active=(tab=='crypto')) }}
+            {{ bg.hrefButton("Alternative", request.path + '?tab=alternative', active=(tab=='alternative')) }}
+            {{ bg.hrefButton('Stocks', request.path + '?tab=stocks', active=(tab=='stocks')) }}
         </div>
     </div>
     {% if tab=="stats" %}
@@ -39,152 +39,160 @@
             </div>
             <div class="flex gap-1 overflow-x-auto">
                 {{ mg.djangoModal('Edit Username & E-Mail', 'editUser') }}
-                {{ bg.modalButton('Edit Username & E-Mail', '#editUser', url('users:edit_user', args=[object.pk]) ) }}
+                {{ bg.modalButton('Edit Username & E-Mail', '#editUser', url('users:edit_user', args=[object.pk])) }}
                 {{ mg.djangoModal('Edit Password', 'editPassword') }}
-                {{ bg.modalButton('Edit Passwort', '#editPassword', url('users:edit_user_password', args=[object.pk]) ) }}
+                {{ bg.modalButton('Edit Passwort', '#editPassword', url('users:edit_user_password', args=[object.pk])) }}
                 {{ mg.djangoModal('Edit Preferences', 'editPreferences') }}
-                {{ bg.modalButton('Edit Preferences', '#editPreferences', url('users:edit_user_general', args=[object.pk]) ) }}
+                {{ bg.modalButton('Edit Preferences', '#editPreferences', url('users:edit_user_general', args=[object.pk])) }}
             </div>
         </div>
     {% endif %}
     {% if tab=="banking" %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Depot</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for depot in banking_depots %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ depot.name }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.hrefButton(text="Set Active", url=url("banking:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
-                                {{ mg.djangoModal('Edit Depot', 'editBankingDepot') }}
-                                {{ bg.modalButton("Edit", "#editBankingDepot", url("banking:edit_depot", args=[depot.pk]) ) }}
+                        <th scope="col">Depot</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depot in banking_depots %}
+                        <tr>
+                            <td>{{ depot.name }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.hrefButton(text="Set Active", url=url("banking:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
+                                    {{ mg.djangoModal('Edit Depot', 'editBankingDepot') }}
+                                    {{ bg.modalButton("Edit", "#editBankingDepot", url("banking:edit_depot", args=[depot.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Depot', 'addBankingDepot') }}
+                                {{ bg.modalButton('Add Depot', '#addBankingDepot', url("banking:add_depot")) }}
+                                {{ mg.djangoModal('Delete Depot', 'deleteBankingDepot') }}
+                                {{ bg.modalButton('Delete Depot', '#deleteBankingDepot', url("banking:delete_depot")) }}
+                                {{ bg.hrefButton("Generate Example Depot", url("users:init_banking", args=[object.pk])) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="2">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Depot', 'addBankingDepot') }}
-                            {{ bg.modalButton('Add Depot', '#addBankingDepot', url("banking:add_depot") ) }}
-                            {{ mg.djangoModal('Delete Depot', 'deleteBankingDepot') }}
-                            {{ bg.modalButton('Delete Depot', '#deleteBankingDepot', url("banking:delete_depot") ) }}
-                            {{ bg.hrefButton("Generate Example Depot", url("users:init_banking", args=[object.pk]) ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
     {% if tab=="crypto" %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Depot</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for depot in crypto_depots %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ depot.name }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.hrefButton(text="Set Active", url=url("crypto:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
-                                {{ mg.djangoModal('Edit Depot', 'editCryptoDepot') }}
-                                {{ bg.modalButton("Edit", "#editCryptoDepot", url("crypto:edit_depot", args=[depot.pk]) ) }}
+                        <th scope="col">Depot</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depot in crypto_depots %}
+                        <tr>
+                            <td>{{ depot.name }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.hrefButton(text="Set Active", url=url("crypto:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
+                                    {{ mg.djangoModal('Edit Depot', 'editCryptoDepot') }}
+                                    {{ bg.modalButton("Edit", "#editCryptoDepot", url("crypto:edit_depot", args=[depot.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Depot', 'addCryptoDepot') }}
+                                {{ bg.modalButton('Add Depot', '#addCryptoDepot', url("crypto:add_depot")) }}
+                                {{ mg.djangoModal('Delete Depot', 'deleteCryptoDepot') }}
+                                {{ bg.modalButton('Delete Depot', '#deleteCryptoDepot', url("crypto:delete_depot")) }}
+                                {{ bg.hrefButton("Generate Example Depot", url("users:init_crypto", args=[object.pk])) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="2">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Depot', 'addCryptoDepot') }}
-                            {{ bg.modalButton('Add Depot', '#addCryptoDepot', url("crypto:add_depot") ) }}
-                            {{ mg.djangoModal('Delete Depot', 'deleteCryptoDepot') }}
-                            {{ bg.modalButton('Delete Depot', '#deleteCryptoDepot', url("crypto:delete_depot") ) }}
-                            {{ bg.hrefButton("Generate Example Depot", url("users:init_crypto", args=[object.pk]) ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
     {% if tab=="alternative" %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Depot</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for depot in alternative_depots %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ depot.name }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.hrefButton(text="Set Active", url=url("alternative:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
-                                {{ mg.djangoModal('Edit Depot', 'editAlternativeDepot') }}
-                                {{ bg.modalButton("Edit", "#editAlternativeDepot", url("alternative:edit_depot", args=[depot.pk]) ) }}
+                        <th scope="col">Depot</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depot in alternative_depots %}
+                        <tr>
+                            <td>{{ depot.name }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.hrefButton(text="Set Active", url=url("alternative:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
+                                    {{ mg.djangoModal('Edit Depot', 'editAlternativeDepot') }}
+                                    {{ bg.modalButton("Edit", "#editAlternativeDepot", url("alternative:edit_depot", args=[depot.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Depot', 'addAlternativeDepot') }}
+                                {{ bg.modalButton('Add Depot', '#addAlternativeDepot', url("alternative:add_depot")) }}
+                                {{ mg.djangoModal('Delete Depot', 'deleteAlternativeDepot') }}
+                                {{ bg.modalButton('Delete Depot', '#deleteAlternativeDepot', url("alternative:delete_depot")) }}
+                                {{ bg.hrefButton("Generate Example Depot", url("users:init_alternative", args=[object.pk])) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="2">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Depot', 'addAlternativeDepot') }}
-                            {{ bg.modalButton('Add Depot', '#addAlternativeDepot', url("alternative:add_depot") ) }}
-                            {{ mg.djangoModal('Delete Depot', 'deleteAlternativeDepot') }}
-                            {{ bg.modalButton('Delete Depot', '#deleteAlternativeDepot', url("alternative:delete_depot") ) }}
-                            {{ bg.hrefButton("Generate Example Depot", url("users:init_alternative", args=[object.pk]) ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='stocks' %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Depot</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for depot in stock_depots %}
+    {% if tab=="stocks" %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ depot.name }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.hrefButton(text="Set Active", url=url("stocks:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
-                                {{ mg.djangoModal('Edit Depot', 'editStocksDepot') }}
-                                {{ bg.modalButton("Edit", "#editStocksDepot", url("stocks:edit_depot", args=[depot.pk]) ) }}
+                        <th scope="col">Depot</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depot in stock_depots %}
+                        <tr>
+                            <td>{{ depot.name }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.hrefButton(text="Set Active", url=url("stocks:set_depot", args=[depot.pk]) , disabled=(depot.is_active)) }}
+                                    {{ mg.djangoModal('Edit Depot', 'editStocksDepot') }}
+                                    {{ bg.modalButton("Edit", "#editStocksDepot", url("stocks:edit_depot", args=[depot.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Depot', 'addStocksDepot') }}
+                                {{ bg.modalButton('Add Depot', '#addStocksDepot', url("stocks:add_depot")) }}
+                                {{ mg.djangoModal('Delete Depot', 'deleteStocksDepot') }}
+                                {{ bg.modalButton('Delete Depot', '#deleteStocksDepot', url("stocks:delete_depot")) }}
+                                {{ bg.hrefButton("Generate Example Depot", url("users:init_stocks", args=[object.pk])) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="2">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Depot', 'addStocksDepot') }}
-                            {{ bg.modalButton('Add Depot', '#addStocksDepot', url("stocks:add_depot") ) }}
-                            {{ mg.djangoModal('Delete Depot', 'deleteStocksDepot') }}
-                            {{ bg.modalButton('Delete Depot', '#deleteStocksDepot', url("stocks:delete_depot") ) }}
-                            {{ bg.hrefButton("Generate Example Depot", url("users:init_stocks", args=[object.pk]) ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 {% endblock %}

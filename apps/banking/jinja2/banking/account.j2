@@ -7,13 +7,13 @@
     {% import "symbols/modal.j2" as mg %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats') ) }}
-            {% if import %}{{ bg.hrefButton("Import", request.path + '?tab=import', active=(tab=='import') ) }}{% endif %}
-            {{ bg.hrefButton("Changes", request.path + '?tab=changes', active=(tab=='changes') ) }}
+            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats')) }}
+            {% if import %}{{ bg.hrefButton("Import", request.path + '?tab=import', active=(tab=='import')) }}{% endif %}
+            {{ bg.hrefButton("Changes", request.path + '?tab=changes', active=(tab=='changes')) }}
         </div>
     </div>
-    {% include 'symbols/stats.j2' %}
-    {% if tab=='import' %}
+    {% include "symbols/stats.j2" %}
+    {% if tab=="import" %}
         {% if import_type == "comdirect" %}
             {{ mg.djangoModal('Run Import', 'runImport', 'comdirect-import-form') }}
         {% else %}
@@ -21,107 +21,111 @@
         {% endif %}
         {{ mg.djangoModal('Import Change', 'importChange') }}
         {{ mg.djangoModal('Delete Change', 'deleteChange') }}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Description</th>
-                    <th class="text-end" scope="col">Change</th>
-                    <th class="text-end" scope="col">
-                        {% if import_type == "comdirect" %}
-                            {{ bg.modalButton("Run Import", "#runImport", url("banking:run_comdirect_import", args=[import.pk]) ) }}
-                        {% elif import_type == "csv" %}
-                            {{ bg.modalButton("Run Import", "#runImport", url("banking:run_csv_import", args=[import.pk]) ) }}
-                        {% endif %}
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for change in changes %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ change.date.strftime("%d.%m.%Y") }}</td>
-                        <td>{{ change.description_str }}</td>
-                        <td class="text-end">{{ change.change }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.modalButton("Import", "#importChange", url("banking:import_comdirect_change", args=[change.pk]) ) }}
-                                {{ bg.modalButton("Delete", "#deleteChange", url("banking:delete_comdirect_change", args=[change.pk]) ) }}
-                            </div>
-                        </td>
+                        <th scope="col">Date</th>
+                        <th scope="col">Description</th>
+                        <th class="text-end" scope="col">Change</th>
+                        <th class="text-end" scope="col">
+                            {% if import_type == "comdirect" %}
+                                {{ bg.modalButton("Run Import", "#runImport", url("banking:run_comdirect_import", args=[import.pk])) }}
+                            {% elif import_type == "csv" %}
+                                {{ bg.modalButton("Run Import", "#runImport", url("banking:run_csv_import", args=[import.pk])) }}
+                            {% endif %}
+                        </th>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="6"></td>
-                </tr>
-            </tbody>
-        </table></div>
+                </thead>
+                <tbody>
+                    {% for change in changes %}
+                        <tr>
+                            <td>{{ change.date.strftime("%d.%m.%Y") }}</td>
+                            <td>{{ change.description_str }}</td>
+                            <td class="text-end">{{ change.change }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.modalButton("Import", "#importChange", url("banking:import_comdirect_change", args=[change.pk])) }}
+                                    {{ bg.modalButton("Delete", "#deleteChange", url("banking:delete_comdirect_change", args=[change.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="6"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='changes' %}
+    {% if tab=="changes" %}
         {{ mg.djangoModal('Edit Change', 'editChange') }}
         {{ mg.djangoModal('Delete Change', 'deleteChange') }}
         {{ mg.djangoModal('Add Change', 'addChange') }}
         {{ mg.djangoModal('Move Money', 'moveMoney') }}
         {{ mg.djangoModal('Import Changes', 'importChanges') }}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th class="whitespace-normal text-start font-normal" colspan="6">
-                        <div class="w-full max-w-3xl">
-                            <form class="djangoform flex items-center gap-2"
-                                  method="get"
-                                  action="{{ url('banking:account', args=[account.pk]) }}">
-                                <input type="hidden" name="tab" value="changes">
-                                <input class="min-w-0 flex-1"
-                                       type="search"
-                                       name="q"
-                                       value="{{ search_query }}"
-                                       placeholder="Search category, description, or amount"
-                                       aria-label="Search changes">
-                                {{ bg.submitButton("Search") }}
-                                {% if search_query %}
-                                    {{ bg.quietLink("Clear", url('banking:account', args=[account.pk]) + "?tab=changes") }}
-                                {% endif %}
-                            </form>
-                        </div>
-                    </th>
-                </tr>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Description</th>
-                    <th class="text-end" scope="col">Change</th>
-                    <th class="text-end" scope="col">Balance</th>
-                    <th class="text-end" scope="col">
-                        {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for change in changes %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ localtime(change.date).strftime('%d.%m.%Y %H:%M') }}</td>
-                        <td>{{ change.category }}</td>
-                        <td>{{ change.get_description() }}</td>
-                        <td class="text-end">{{ change.change }}</td>
-                        <td class="text-end">{{ change.get_stats()['Balance'] }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.splitModalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]), "Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]), "More change actions") }}
+                        <th class="whitespace-normal text-start font-normal" colspan="6">
+                            <div class="w-full max-w-3xl">
+                                <form class="djangoform flex items-center gap-2"
+                                      method="get"
+                                      action="{{ url('banking:account', args=[account.pk]) }}">
+                                    <input type="hidden" name="tab" value="changes">
+                                    <input class="min-w-0 flex-1"
+                                           type="search"
+                                           name="q"
+                                           value="{{ search_query }}"
+                                           placeholder="Search category, description, or amount"
+                                           aria-label="Search changes">
+                                    {{ bg.submitButton("Search") }}
+                                    {% if search_query %}
+                                        {{ bg.quietLink("Clear", url('banking:account', args=[account.pk]) + "?tab=changes") }}
+                                    {% endif %}
+                                </form>
                             </div>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Description</th>
+                        <th class="text-end" scope="col">Change</th>
+                        <th class="text-end" scope="col">Balance</th>
+                        <th class="text-end" scope="col">
+                            {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for change in changes %}
+                        <tr>
+                            <td>{{ localtime(change.date).strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>{{ change.category }}</td>
+                            <td>{{ change.get_description() }}</td>
+                            <td class="text-end">{{ change.change }}</td>
+                            <td class="text-end">{{ change.get_stats()['Balance'] }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.splitModalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]), "Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]), "More change actions") }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr id="load-more">
+                        {% if show %}
+                            <td colspan="6">{{ bg.hrefButton("Load More", request.path + '?tab=changes&show=' + show + ('&q=' + search_query|urlencode if search_query else '') + '#load-more') }}</td>
+                        {% endif %}
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
                         </td>
                     </tr>
-                {% endfor %}
-                <tr id="load-more">
-                    {% if show %}
-                        <td colspan="6">{{ bg.hrefButton("Load More", request.path + '?tab=changes&show=' + show + ('&q=' + search_query|urlencode if search_query else '') + '#load-more') }}</td>
-                    {% endif %}
-                </tr>
-                <tr>
-                    <td colspan="6">
-                        {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Move Money", "#moveMoney", url("banking:move_money") + "?from_account="+account.pk|string + "&to_account=Account-"+account.pk|string, "More account actions") }}
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 {% endblock %}

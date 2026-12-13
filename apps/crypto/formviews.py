@@ -1,5 +1,5 @@
 import json
-from typing import Callable
+from collections.abc import Callable
 
 from django.contrib import messages
 from django.http import HttpResponse, HttpResponseRedirect
@@ -85,7 +85,7 @@ class DeleteDepotView(
 
 
 class SetActiveDepotView(GetUserMixin, SingleObjectMixin, generic.View):
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ("get", "head", "options")
 
     def get_queryset(self):
         return self.get_user().crypto_depots.all()
@@ -314,7 +314,7 @@ class DeletePriceFetcherView(GetUserMixin, CustomAjaxDeleteMixin, generic.Delete
 
 
 class RunPriceFetcherView(GetUserMixin, generic.View):
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ("get", "head", "options")
 
     def get(self, request, pk, *args, **kwargs):
         fetcher = get_object_or_404(PriceFetcher, pk=pk)

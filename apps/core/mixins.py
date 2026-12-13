@@ -1,5 +1,5 @@
 import json
-from typing import Callable
+from collections.abc import Callable
 
 from django.db import models
 from django.http import HttpRequest, HttpResponse

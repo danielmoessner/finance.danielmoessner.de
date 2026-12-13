@@ -1,5 +1,4 @@
 from datetime import timedelta
-from typing import Union
 
 import numpy as np
 import pandas as pd
@@ -41,9 +40,7 @@ def get_merged_value_df_from_queryset(queryset, column="value"):
         item_df = item.get_value_df()
         if item_df is None:
             continue
-        item_df.rename(
-            columns={column: "value__{}-{}".format(index, item.pk)}, inplace=True
-        )
+        item_df.rename(columns={column: f"value__{index}-{item.pk}"}, inplace=True)
         df = df.merge(item_df, how="outer", sort=True, on="date")
     # return the df
     return df
@@ -91,9 +88,7 @@ def create_value_df_from_amount_and_price(item) -> pd.DataFrame | None:
     return df
 
 
-def sum_up_columns_in_a_dataframe(
-    df, column="value", drop=True
-) -> Union[pd.DataFrame, None]:
+def sum_up_columns_in_a_dataframe(df, column="value", drop=True) -> pd.DataFrame | None:
     # return none if the df is empty
     if df.empty:
         return None

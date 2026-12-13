@@ -1,5 +1,5 @@
 import json
-from typing import Mapping
+from collections.abc import Mapping
 
 import requests
 from pydantic import BaseModel
@@ -32,7 +32,7 @@ class CoinGeckoFetcher(Fetcher):
         self, data: dict[str, CoinGeckoFetcherInput]
     ) -> Mapping[str, tuple[bool, str | float]]:
         ids = []
-        for _, input in data.items():
+        for input in data.values():
             ids.append(input.coingecko_id)
 
         response = self.__fetch(ids)

@@ -1,38 +1,38 @@
 {% macro btn() -%}
-inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap border text-center align-middle font-normal leading-normal no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:pointer-events-none disabled:opacity-[.65] active:shadow-[inset_0_3px_5px_rgba(0,0,0,0.125)]
+    inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap border text-center align-middle font-normal leading-normal no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:pointer-events-none disabled:opacity-[.65] active:shadow-[inset_0_3px_5px_rgba(0,0,0,0.125)]
 {%- endmacro %}
 {% macro btn_sm() -%}
-rounded px-2 py-1 text-sm
+    rounded px-2 py-1 text-sm
 {%- endmacro %}
 {% macro btn_md() -%}
-rounded-md px-3 py-1.5 text-base
+    rounded-md px-3 py-1.5 text-base
 {%- endmacro %}
 {% macro btn_secondary() -%}
-border-secondary bg-secondary text-white hover:border-[#565e64] hover:bg-[#5c636a]
+    border-secondary bg-secondary text-white hover:border-[#565e64] hover:bg-[#5c636a]
 {%- endmacro %}
 {% macro btn_secondary_on() -%}
-border-[#51585e] bg-[#565e64] text-white shadow-[inset_0_3px_5px_rgba(0,0,0,0.125)]
+    border-[#51585e] bg-[#565e64] text-white shadow-[inset_0_3px_5px_rgba(0,0,0,0.125)]
 {%- endmacro %}
 {% macro btn_info() -%}
-border-info bg-info text-black hover:border-[#25cff1] hover:bg-[#31d2f2]
+    border-info bg-info text-black hover:border-[#25cff1] hover:bg-[#31d2f2]
 {%- endmacro %}
 {% macro btn_light() -%}
-border-light bg-light text-black hover:border-[#c6c7c8] hover:bg-[#d3d4d5]
+    border-light bg-light text-black hover:border-[#c6c7c8] hover:bg-[#d3d4d5]
 {%- endmacro %}
 {% macro btn_dark() -%}
-border-white/15 bg-dark text-white hover:border-white/25 hover:bg-[#424649]
+    border-white/15 bg-dark text-white hover:border-white/25 hover:bg-[#424649]
 {%- endmacro %}
 {% macro btn_link() -%}
-border-transparent bg-transparent text-white hover:bg-white/10 hover:no-underline
+    border-transparent bg-transparent text-white hover:bg-white/10 hover:no-underline
 {%- endmacro %}
 {% macro btn_quiet() -%}
-border-transparent bg-transparent text-secondary hover:underline
+    border-transparent bg-transparent text-secondary hover:underline
 {%- endmacro %}
 {% macro size(classes) -%}
-{%- if "btn-sm" in classes -%}{{ btn_sm() }}{%- else -%}{{ btn_md() }}{%- endif -%}
+    {%- if "btn-sm" in classes -%}{{ btn_sm() }}{%- else -%}{{ btn_md() }}{%- endif -%}
 {%- endmacro %}
 {% macro extra(classes) -%}
-{{ classes|replace("btn-sm", "")|replace("mb-4", "mb-6")|replace("mb-5", "mb-12")|trim }}
+    {{ classes|replace('btn-sm', '')|replace("mb-4", "mb-6")|replace("mb-5", "mb-12")|trim }}
 {%- endmacro %}
 {% macro modalButton(text, target, action, extra_class="") %}
     <button type="button"
@@ -59,7 +59,8 @@ border-transparent bg-transparent text-secondary hover:underline
 {% endmacro %}
 {% macro postButton(text, action, csrf_token) %}
     <form action="{{ action }}" method="post">
-        <button class="{{ btn() }} {{ btn_sm() }} {{ btn_secondary() }}" type="submit">{{ text }}</button>
+        <button class="{{ btn() }} {{ btn_sm() }} {{ btn_secondary() }}"
+                type="submit">{{ text }}</button>
         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
     </form>
 {% endmacro %}

@@ -1,4 +1,4 @@
-{% if tab == 'stats' %}
+{% if tab == "stats" %}
     <div class="-mx-3 mb-12 flex flex-wrap">
         {% for key, value in stats.items() if not key == 'info' %}
             <div class="mb-4 flex w-full flex-col px-3 sm:w-1/2 md:w-1/4">
@@ -15,5 +15,5 @@
             </div>
         {% endfor %}
     </div>
-    {% if 'info' in stats %}<p class="text-white/50">{{ stats['info']|safe() }}</p>{% endif %}
+    {% if "info" in stats %}<p class="text-white/50">{{ stats['info']|safe() }}</p>{% endif %}
 {% endif %}

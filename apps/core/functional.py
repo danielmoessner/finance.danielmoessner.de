@@ -1,4 +1,5 @@
-from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence, TypeVar
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from typing import Any, Protocol
 
 
 def to_list(obj):
@@ -7,14 +8,8 @@ def to_list(obj):
     return list(obj)
 
 
-group_by_I = TypeVar("group_by_I")
-group_by_G = TypeVar("group_by_G")
-
-
-def group_by(
-    items: list[group_by_I], fn: Callable[[group_by_I], group_by_G]
-) -> dict[group_by_G, list[group_by_I]]:
-    grouped: dict[group_by_G, list[group_by_I]] = {}
+def group_by[I, G](items: list[I], fn: Callable[[I], G]) -> dict[G, list[I]]:
+    grouped: dict[G, list[I]] = {}
     for item in items:
         key = fn(item)
         if key not in grouped:
@@ -23,15 +18,11 @@ def group_by(
     return grouped
 
 
-set_default_K = TypeVar("set_default_K")
-set_default_C = TypeVar("set_default_C")
-
-
-def set_default(
-    obj: dict[set_default_K, set_default_C],
-    keys: Iterable[set_default_K],
-    default: Callable[[], set_default_C],
-) -> dict[set_default_K, set_default_C]:
+def set_default[K, C](
+    obj: dict[K, C],
+    keys: Iterable[K],
+    default: Callable[[], C],
+) -> dict[K, C]:
     ret = obj.copy()
     for key in keys:
         if key not in ret:
@@ -39,115 +30,61 @@ def set_default(
     return ret
 
 
-for_each_I = TypeVar("for_each_I")
-
-
-def for_each(items: Iterable[for_each_I], fn: Callable[[for_each_I], Any | None]):
+def for_each[I](items: Iterable[I], fn: Callable[[I], Any | None]):
     for item in items:
         fn(item)
 
 
-get_values_V = TypeVar("get_values_V")
-
-
-def get_values(obj: Mapping[Any, get_values_V]) -> list[get_values_V]:
+def get_values[V](obj: Mapping[Any, V]) -> list[V]:
     return list(obj.values())
 
 
-flatten_I = TypeVar("flatten_I")
-
-
-def flatten(items: Iterable[Iterable[flatten_I]]) -> list[flatten_I]:
+def flatten[I](items: Iterable[Iterable[I]]) -> list[I]:
     return [item for sublist in items for item in sublist]
 
 
-dict_map_K = TypeVar("dict_map_K")
-dict_map_V = TypeVar("dict_map_V")
-dict_map_R = TypeVar("dict_map_R")
-
-
-def dict_map(
-    obj: Mapping[dict_map_K, dict_map_V], fn: Callable[[dict_map_V], dict_map_R]
-) -> dict[dict_map_K, dict_map_R]:
+def dict_map[K, V, R](obj: Mapping[K, V], fn: Callable[[V], R]) -> dict[K, R]:
     return {k: fn(v) for k, v in obj.items()}
 
 
-list_map_I = TypeVar("list_map_I")
-list_map_O = TypeVar("list_map_O")
-
-
-def list_map(
-    items: Iterable[list_map_I], fn: Callable[[list_map_I], list_map_O]
-) -> list[list_map_O]:
+def list_map[I, O](items: Iterable[I], fn: Callable[[I], O]) -> list[O]:
     return list(map(fn, items))
 
 
-list_create_I = TypeVar("list_create_I")
-
-
-def list_create(
-    count: int, start: list_create_I, fn: Callable[[list_create_I], list_create_I]
-) -> list[list_create_I]:
+def list_create[I](count: int, start: I, fn: Callable[[I], I]) -> list[I]:
     return [start, *[fn(start) for _ in range(count - 1)]]
 
 
-list_filter_I = TypeVar("list_filter_I")
-
-
-def list_filter(
-    items: Iterable[list_filter_I], fn: Callable[[list_filter_I], bool]
-) -> list[list_filter_I]:
+def list_filter[I](items: Iterable[I], fn: Callable[[I], bool]) -> list[I]:
     return list(filter(fn, items))
 
 
-take_single_I = TypeVar("take_single_I")
-
-
-def take_single(items: list[take_single_I], pos: int) -> take_single_I | None:
+def take_single[I](items: list[I], pos: int) -> I | None:
     if len(items) > pos:
         return items[pos]
     return None
 
 
-list_reduce_I = TypeVar("list_reduce_I")
-list_reduce_R = TypeVar("list_reduce_R")
-
-
-def list_reduce(
-    items: Iterable[list_reduce_I],
-    fn: Callable[[list_reduce_R, list_reduce_I], list_reduce_R],
-    initial: list_reduce_R,
-) -> list_reduce_R:
+def list_reduce[I, R](items: Iterable[I], fn: Callable[[R, I], R], initial: R) -> R:
     ret = initial
     for item in items:
         ret = fn(ret, item)
     return ret
 
 
-list_unique_I = TypeVar("list_unique_I")
-
-
-def list_unique(items: Sequence[list_unique_I]) -> list[list_unique_I]:
+def list_unique[I](items: Sequence[I]) -> list[I]:
     return list(set(items))
 
 
-list_sort_I = TypeVar("list_sort_I")
-
-
-def list_sort(
-    items: list[list_sort_I],
-    key: Callable[[list_sort_I], Any | list[Any]],
+def list_sort[I](
+    items: list[I],
+    key: Callable[[I], Any | list[Any]],
     reverse=False,
-) -> list[list_sort_I]:
+) -> list[I]:
     return sorted(items, key=key, reverse=reverse)
 
 
-list_find_I = TypeVar("list_find_I")
-
-
-def list_find(
-    items: Sequence[list_find_I], key: Callable[[list_find_I], bool]
-) -> list_find_I | None:
+def list_find[I](items: Sequence[I], key: Callable[[I], bool]) -> I | None:
     for item in items:
         if key(item):
             return item
@@ -160,9 +97,6 @@ class SupportsAdd(Protocol):
     def __radd__(self, other: Any) -> Any: ...
 
 
-list_sum_I = TypeVar("list_sum_I", bound=SupportsAdd)
-
-
 class list_sum_Dummy:
     def __add__(self, other: Any) -> Any:
         return other
@@ -171,7 +105,7 @@ class list_sum_Dummy:
         return other
 
 
-def list_sum(items: Iterable[list_sum_I]) -> list_sum_I:
+def list_sum[I: SupportsAdd](items: Iterable[I]) -> I:
     res = sum(items, list_sum_Dummy())
     assert not isinstance(res, list_sum_Dummy)
     return res

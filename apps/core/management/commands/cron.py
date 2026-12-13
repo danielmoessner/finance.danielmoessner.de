@@ -1,6 +1,6 @@
 import importlib
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -40,7 +40,7 @@ class Command(BaseCommand):
             self.stdout.write(f"running {job}")
             try:
                 job()
-            except AssertionError as e:
-                raise e
-            except Exception as e:
+            except AssertionError:
+                raise
+            except Exception as e:  # noqa: BLE001
                 self.stderr.write(self.style.ERROR(f"{job} failed with \n{e}"))

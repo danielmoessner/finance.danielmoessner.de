@@ -25,7 +25,7 @@ class MoveMoneyForm(forms.Form):
     change = ChangeField()
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(MoveMoneyForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["from_account"].queryset = depot.accounts.all()
         self.accounts = depot.user.get_active_accounts()
         self.fields["to_account"].choices = self.get_choices_for_account()

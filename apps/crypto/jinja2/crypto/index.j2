@@ -7,9 +7,9 @@
     {% import "symbols/modal.j2" as mg %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats') ) }}
-            {{ bg.hrefButton("Assets", request.path + '?tab=assets', active=(tab=='assets') ) }}
-            {{ bg.hrefButton("Accounts", request.path + '?tab=accounts', active=(tab=='accounts') ) }}
+            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats')) }}
+            {{ bg.hrefButton("Assets", request.path + '?tab=assets', active=(tab=='assets')) }}
+            {{ bg.hrefButton("Accounts", request.path + '?tab=accounts', active=(tab=='accounts')) }}
         </div>
     </div>
     {% if tab=="stats" %}
@@ -17,97 +17,101 @@
             <div class="ms-auto">{{ bg.postButton("Reset Stats", url("crypto:reset_stats", args=[object.pk]) , csrf_token) }}</div>
         </div>
     {% endif %}
-    {% include 'symbols/stats.j2' %}
+    {% include "symbols/stats.j2" %}
     {% if tab=="assets" %}
         {{ mg.djangoModal('Set Bucket', 'setBucket') }}
         {{ mg.djangoModal('Add Trade', 'addTrade') }}
         {{ mg.djangoModal('Add Transaction', 'addTransaction') }}
         {{ mg.djangoModal('Edit Asset', 'editAsset') }}
-        <div class="table-scroll mb-4"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Asset</th>
-                    <th class="text-end" scope="col">Price</th>
-                    <th class="text-end" scope="col">Top</th>
-                    <th class="text-end" scope="col">Amount</th>
-                    <th class="text-end" scope="col">Value</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for asset in assets %}
+        <div class="table-scroll mb-4">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>
-                            {{ asset.symbol }}
-                            {% if asset.bucket %}
-                                <span class="ms-1 inline-flex items-center rounded-md bg-success px-[0.65em] py-[0.35em] align-middle text-[0.75em] font-bold leading-none text-white">{{ asset.bucket.name }}</span>
-                            {% else %}
-                                {{ bg.modalButton("Set Bucket", "#editAsset", url("crypto:edit_asset", args=[asset.pk]) ) }}
-                            {% endif %}
-                        </td>
-                        <td class="text-end">{{ asset.get_price_display() }}</td>
-                        <td class="text-end">{{ asset.get_top_price_display() }}</td>
-                        <td class="text-end">{{ asset.get_amount_display_short() }}</td>
-                        <td class="text-end">{{ asset.get_value_display() }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.modalButton("Buy / Sell", "#addTrade", url("crypto:add_trade") +"?buy_asset="+asset.pk|string+"&sell_asset="+asset.pk|string) }}
-                                {{ bg.modalButton("Send / Receive", "#addTransaction", url("crypto:add_transaction") +"?asset="+asset.pk|string) }}
-                                {{ bg.modalButton("Edit", "#editAsset", url("crypto:edit_asset", args=[asset.pk]) ) }}
-                                {{ bg.hrefButton("Open", url=url("crypto:asset", args=[asset.pk]) ) }}
+                        <th scope="col">Asset</th>
+                        <th class="text-end" scope="col">Price</th>
+                        <th class="text-end" scope="col">Top</th>
+                        <th class="text-end" scope="col">Amount</th>
+                        <th class="text-end" scope="col">Value</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in assets %}
+                        <tr>
+                            <td>
+                                {{ asset.symbol }}
+                                {% if asset.bucket %}
+                                    <span class="ms-1 inline-flex items-center rounded-md bg-success px-[0.65em] py-[0.35em] align-middle text-[0.75em] font-bold leading-none text-white">{{ asset.bucket.name }}</span>
+                                {% else %}
+                                    {{ bg.modalButton("Set Bucket", "#editAsset", url("crypto:edit_asset", args=[asset.pk])) }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ asset.get_price_display() }}</td>
+                            <td class="text-end">{{ asset.get_top_price_display() }}</td>
+                            <td class="text-end">{{ asset.get_amount_display_short() }}</td>
+                            <td class="text-end">{{ asset.get_value_display() }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.modalButton("Buy / Sell", "#addTrade", url("crypto:add_trade") +"?buy_asset="+asset.pk|string+"&sell_asset="+asset.pk|string) }}
+                                    {{ bg.modalButton("Send / Receive", "#addTransaction", url("crypto:add_transaction") +"?asset="+asset.pk|string) }}
+                                    {{ bg.modalButton("Edit", "#editAsset", url("crypto:edit_asset", args=[asset.pk])) }}
+                                    {{ bg.hrefButton("Open", url=url("crypto:asset", args=[asset.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Asset', 'addAsset') }}
+                                {{ bg.modalButton('Add Asset', '#addAsset', url("crypto:add_asset")) }}
+                                {{ mg.djangoModal('Delete Asset', 'removeAsset') }}
+                                {{ bg.modalButton('Delete Asset', '#removeAsset', url("crypto:remove_asset")) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="6">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Asset', 'addAsset') }}
-                            {{ bg.modalButton('Add Asset', '#addAsset', url("crypto:add_asset") ) }}
-                            {{ mg.djangoModal('Delete Asset', 'removeAsset') }}
-                            {{ bg.modalButton('Delete Asset', '#removeAsset', url("crypto:remove_asset") ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
     {% if tab=="accounts" %}
-        <div class="table-scroll mb-4"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Account</th>
-                    <th class="text-end" scope="col">Value</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for account in accounts %}
+        <div class="table-scroll mb-4">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ account.name }}</td>
-                        <td class="text-end">{{ account.get_value_display() }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ mg.djangoModal('Deposit / Withdraw', 'addFlow') }}
-                                {{ bg.modalButton("Deposit / Withdraw", "#addFlow", url("crypto:add_flow") +"?account="+account.pk|string) }}
-                                {{ bg.modalButton("Edit", "#editAccount", url("crypto:edit_account", args=[account.pk]) ) }}
-                                {{ mg.djangoModal('Edit Account', 'editAccount') }}
-                                {{ bg.hrefButton("Open", url=url("crypto:account", args=[account.pk]) ) }}
+                        <th scope="col">Account</th>
+                        <th class="text-end" scope="col">Value</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                        <tr>
+                            <td>{{ account.name }}</td>
+                            <td class="text-end">{{ account.get_value_display() }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ mg.djangoModal('Deposit / Withdraw', 'addFlow') }}
+                                    {{ bg.modalButton("Deposit / Withdraw", "#addFlow", url("crypto:add_flow") +"?account="+account.pk|string) }}
+                                    {{ bg.modalButton("Edit", "#editAccount", url("crypto:edit_account", args=[account.pk])) }}
+                                    {{ mg.djangoModal('Edit Account', 'editAccount') }}
+                                    {{ bg.hrefButton("Open", url=url("crypto:account", args=[account.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Account', 'addAccount') }}
+                                {{ bg.modalButton('Add Account', '#addAccount', url("crypto:add_account")) }}
+                                {{ mg.djangoModal('Delete Account', 'deleteAccount') }}
+                                {{ bg.modalButton('Delete Account', '#deleteAccount', url("crypto:delete_account")) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="3">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Account', 'addAccount') }}
-                            {{ bg.modalButton('Add Account', '#addAccount', url("crypto:add_account") ) }}
-                            {{ mg.djangoModal('Delete Account', 'deleteAccount') }}
-                            {{ bg.modalButton('Delete Account', '#deleteAccount', url("crypto:delete_account") ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 {% endblock %}

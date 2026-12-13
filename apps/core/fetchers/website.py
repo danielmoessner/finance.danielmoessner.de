@@ -1,6 +1,6 @@
 import re
 import time
-from typing import Mapping
+from collections.abc import Mapping
 
 import requests
 from bs4 import BeautifulSoup
@@ -40,7 +40,7 @@ class WebsiteFetcher(Fetcher):
         try:
             resp = requests.get(str(data.website), headers=headers)
             html = resp.text
-        except Exception as e:
+        except requests.RequestException as e:
             return (
                 False,
                 f"An error occured while trying to connect to {data.website}: {e}.",
@@ -77,11 +77,9 @@ class WebsiteFetcher(Fetcher):
     def fetch_multiple(
         self, data: dict[str, WebsiteFetcherInput]
     ) -> Mapping[str, tuple[bool, str | float]]:
-        i = 0
         results = {}
-        for fetcher, input in data.items():
+        for i, (fetcher, input) in enumerate(data.items()):
             result = self.fetch_single(input)
             results[fetcher] = result
             time.sleep(i)
-            i += 1
         return results

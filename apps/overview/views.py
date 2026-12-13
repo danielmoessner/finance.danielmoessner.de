@@ -1,5 +1,6 @@
 import json
-from typing import Protocol, Sequence
+from collections.abc import Sequence
+from typing import Protocol
 
 import pandas as pd
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -26,11 +27,11 @@ def get_value(depot: PDepot) -> float:
 
 
 def format_number(number: float) -> str:
-    return "{:,.2f} €".format(number)
+    return f"{number:,.2f} €"
 
 
 def format_percentage(number: float) -> str:
-    return "{:,.2f}%".format(number)
+    return f"{number:,.2f}%"
 
 
 def get_value_stats(depots: Sequence[PDepot]) -> tuple[dict[str, str], float]:
@@ -109,7 +110,7 @@ class IndexView(
         )
         df = df.rename(columns=column_names)
         # reorder the df
-        new_column_order = list(df.columns[1:]) + list([df.columns[0]])
+        new_column_order = list(df.columns[1:]) + [df.columns[0]]
         df = df.loc[:, new_column_order]
         # set the df
         return df
@@ -160,7 +161,7 @@ class DataApiView(GetUserMixin, View):
         )
         df = df.rename(columns=column_names)
         # reorder the df
-        new_column_order = list(df.columns[1:]) + list([df.columns[0]])
+        new_column_order = list(df.columns[1:]) + [df.columns[0]]
         df = df.loc[:, new_column_order]
         # reset the index for json
         df.reset_index(inplace=True)

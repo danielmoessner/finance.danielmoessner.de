@@ -16,7 +16,7 @@ class DetailDepotView(GetUserMixin, TabContextMixin, generic.DetailView):
         return user.get_active_alternative_depot()
 
     def get_context_data(self, **kwargs):
-        context = super(DetailDepotView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         alternatives = self.object.alternatives.order_by("name").select_related(
             "bucket"
         )
@@ -39,7 +39,7 @@ class DetailAlternativeView(GetUserMixin, TabContextMixin, generic.DetailView):
         )
 
     def get_context_data(self, **kwargs):
-        context = super(DetailAlternativeView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context["depot"] = self.object.depot
         context["alternatives"] = (
             context["depot"].alternatives.order_by("name").select_related("depot")

@@ -7,67 +7,70 @@
     {% import "symbols/modal.j2" as mg %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats') ) }}
-            {{ bg.hrefButton("Accounts", request.path + '?tab=accounts', active=(tab=='accounts') ) }}
-            {{ bg.hrefButton("Budgets", request.path + '?tab=budgets', active=(tab=='budgets') ) }}
-            {{ bg.hrefButton("Categories", request.path + '?tab=categories', active=(tab=='categories') ) }}
-            {{ bg.hrefButton("Statements", request.path + '?tab=statements', active=(tab=='statements') ) }}
-            {{ bg.hrefButton("Charts", request.path + '?tab=charts', active=(tab=='charts') ) }}
+            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats')) }}
+            {{ bg.hrefButton("Accounts", request.path + '?tab=accounts', active=(tab=='accounts')) }}
+            {{ bg.hrefButton("Budgets", request.path + '?tab=budgets', active=(tab=='budgets')) }}
+            {{ bg.hrefButton("Categories", request.path + '?tab=categories', active=(tab=='categories')) }}
+            {{ bg.hrefButton("Statements", request.path + '?tab=statements', active=(tab=='statements')) }}
+            {{ bg.hrefButton("Charts", request.path + '?tab=charts', active=(tab=='charts')) }}
         </div>
     </div>
-    {% include 'symbols/stats.j2' %}
-    {% if tab=='accounts' %}
+    {% include "symbols/stats.j2" %}
+    {% if tab=="accounts" %}
         {{ mg.djangoModal('Add Change', 'addChange') }}
         {{ mg.djangoModal('Move Money', 'moveMoney') }}
         {{ mg.djangoModal('Edit Account', 'editAccount') }}
         {{ mg.djangoModal('Add Account', 'addAccount') }}
         {{ mg.djangoModal('Delete Account', 'deleteAccount') }}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Account</th>
-                    <th class="text-end" scope="col">Balance</th>
-                    <th class="text-end" scope="col">{{ bg.modalButton("Move Money", "#moveMoney", url("banking:move_money") ) }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for account in accounts %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>
-                            {{ account }}
-                            {% if account.bucket %}
-                                <span class="ms-1 inline-flex items-center rounded-md bg-success px-[0.65em] py-[0.35em] align-middle text-[0.75em] font-bold leading-none text-white">{{ account.bucket.name }}</span>
-                            {% else %}
-                                {{ bg.modalButton("Set Bucket", "#editAccount", url("banking:edit_account", args=[account.pk]) ) }}
-                            {% endif %}
-                        </td>
-                        <td class="text-end">{{ account.get_stats()['Balance'] }}</td>
-                        <td>
-                            <div class="flex items-center justify-end gap-1">
-                                {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Edit", "#editAccount", url("banking:edit_account", args=[account.pk]), "More account actions") }}
-                                {{ bg.hrefButton("Open", url("banking:account", args=[account.pk]) +"?tab=changes" ) }}
+                        <th scope="col">Account</th>
+                        <th class="text-end" scope="col">Balance</th>
+                        <th class="text-end"
+                            scope="col">{{ bg.modalButton("Move Money", "#moveMoney", url("banking:move_money")) }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                        <tr>
+                            <td>
+                                {{ account }}
+                                {% if account.bucket %}
+                                    <span class="ms-1 inline-flex items-center rounded-md bg-success px-[0.65em] py-[0.35em] align-middle text-[0.75em] font-bold leading-none text-white">{{ account.bucket.name }}</span>
+                                {% else %}
+                                    {{ bg.modalButton("Set Bucket", "#editAccount", url("banking:edit_account", args=[account.pk])) }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ account.get_stats()['Balance'] }}</td>
+                            <td>
+                                <div class="flex items-center justify-end gap-1">
+                                    {{ bg.splitModalButton("Add Change", "#addChange", url("banking:add_change") +"?account="+account.pk|string, "Edit", "#editAccount", url("banking:edit_account", args=[account.pk]), "More account actions") }}
+                                    {{ bg.hrefButton("Open", url("banking:account", args=[account.pk]) +"?tab=changes") }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2">
+                            <div class="flex gap-1">
+                                {{ bg.modalButton("Add Account", "#addAccount", url("banking:add_account")) }}
+                                {% if show_archived %}
+                                    {{ bg.modalButton("Delete Account", "#deleteAccount", url("banking:delete_account")) }}
+                                {% endif %}
                             </div>
                         </td>
+                        <td class="text-end">
+                            <a class="inline-flex items-center justify-center whitespace-nowrap rounded border border-transparent bg-transparent px-2 py-1 text-sm font-normal leading-normal text-secondary no-underline hover:underline"
+                               href="{{ url('banking:index') }}?tab=accounts&show_archived=1">Include Archived</a>
+                        </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="2">
-                        <div class="flex gap-1">
-                            {{ bg.modalButton("Add Account", "#addAccount", url("banking:add_account") ) }}
-                            {% if show_archived %}
-                                {{ bg.modalButton("Delete Account", "#deleteAccount", url("banking:delete_account") ) }}
-                            {% endif %}
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <a class="inline-flex items-center justify-center whitespace-nowrap rounded border border-transparent bg-transparent px-2 py-1 text-sm font-normal leading-normal text-secondary no-underline hover:underline"
-                           href="{{ url("banking:index") }}?tab=accounts&show_archived=1">Include Archived</a>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='budgets' %}
+    {% if tab=="budgets" %}
         <div class="table-scroll mb-12">
             <table class="data-table">
                 <thead>
@@ -86,7 +89,8 @@
                             <td>{{ category.name }} {{ category.monthly_budget_str }}</td>
                             <td class="text-end">{{ category.available_budget_str }}</td>
                             <td class="text-end">{{ category_averages[category.pk] }}</td>
-                            {% for dt in months %}<td class="text-end" scope="col">{{ category.get_month(dt) }}</td>{% endfor %}
+                            {% for dt in months %}<td class="text-end"
+                                                      scope="col">{{ category.get_month(dt) }}</td>{% endfor %}
                         </tr>
                     {% endfor %}
                     <tr>
@@ -109,7 +113,7 @@
             </table>
         </div>
     {% endif %}
-    {% if tab=='statements' %}
+    {% if tab=="statements" %}
         <div class="table-scroll mb-12">
             <table class="data-table">
                 <thead>
@@ -131,7 +135,9 @@
                                 <label for="category-{{ loop.index }}">{{ category }}</label>
                             </td>
                             {% for v in values %}
-                                <td class="text-end category-value" data-value="{{ v }}" scope="col">{{ "%.2f"|format(v) }}</td>
+                                <td class="text-end category-value"
+                                    data-value="{{ v }}"
+                                    scope="col">{{ "%.2f"|format(v) }}</td>
                             {% endfor %}
                         </tr>
                     {% endfor %}
@@ -139,7 +145,9 @@
                         <td>
                             <strong>Total</strong>
                         </td>
-                        {% for month in statements.months %}<td class="text-end total-cell" data-month="{{ loop.index0 }}"></td>{% endfor %}
+                        {% for month in statements.months %}
+                            <td class="text-end total-cell" data-month="{{ loop.index0 }}"></td>
+                        {% endfor %}
                     </tr>
                 </tbody>
             </table>
@@ -194,51 +202,53 @@
             });
         </script>
     {% endif %}
-    {% if tab=='categories' %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Category</th>
-                    {% for year in years %}
-                        <th class="text-end" scope="col">{{ year }}</th>
-                    {% endfor %}
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for category in categories %}
+    {% if tab=="categories" %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ category.name }}</td>
+                        <th scope="col">Category</th>
                         {% for year in years %}
-                            <td class="text-end" scope="col">{{ category.get_stats().get(year, "0.00 €") }}</td>
+                            <th class="text-end" scope="col">{{ year }}</th>
                         {% endfor %}
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {{ bg.modalButton("Edit", "#editCategory", url("banking:edit_category", args=[category.pk]) ) }}
-                                {{ mg.djangoModal('Edit Category', 'editCategory') }}
-                                {{ bg.hrefButton("Open", url("banking:category", args=[category.pk]) ) }}
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <td>{{ category.name }}</td>
+                            {% for year in years %}
+                                <td class="text-end" scope="col">{{ category.get_stats().get(year, "0.00 €") }}</td>
+                            {% endfor %}
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {{ bg.modalButton("Edit", "#editCategory", url("banking:edit_category", args=[category.pk])) }}
+                                    {{ mg.djangoModal('Edit Category', 'editCategory') }}
+                                    {{ bg.hrefButton("Open", url("banking:category", args=[category.pk])) }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="{{ years|length + 1 }}">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Category', 'addCategory') }}
+                                {{ bg.modalButton('Add Category', '#addCategory', url("banking:add_category")) }}
+                                {{ mg.djangoModal('Delete Category', 'deleteCategory') }}
+                                {{ bg.modalButton('Delete Category', '#deleteCategory', url("banking:delete_category")) }}
                             </div>
                         </td>
+                        <td class="text-end">
+                            <a class="inline-flex items-center justify-center whitespace-nowrap rounded border border-transparent bg-transparent px-2 py-1 text-sm font-normal leading-normal text-secondary no-underline hover:underline"
+                               href="{{ url('banking:index') }}?tab=categories&show_archived=1">Include Archived</a>
+                        </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="{{ years|length + 1 }}">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Category', 'addCategory') }}
-                            {{ bg.modalButton('Add Category', '#addCategory', url("banking:add_category") ) }}
-                            {{ mg.djangoModal('Delete Category', 'deleteCategory') }}
-                            {{ bg.modalButton('Delete Category', '#deleteCategory', url("banking:delete_category") ) }}
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <a class="inline-flex items-center justify-center whitespace-nowrap rounded border border-transparent bg-transparent px-2 py-1 text-sm font-normal leading-normal text-secondary no-underline hover:underline"
-                           href="{{ url("banking:index") }}?tab=categories&show_archived=1">Include Archived</a>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='charts' %}
-        {% include 'banking/symbols/income_and_expenditure_chart.html' %}
+    {% if tab=="charts" %}
+        {% include "banking/symbols/income_and_expenditure_chart.html" %}
     {% endif %}
 {% endblock %}

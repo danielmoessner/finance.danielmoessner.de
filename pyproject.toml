@@ -21,7 +21,8 @@ profile = "black"
 
 [tool.ruff]
 exclude = [
-    "config/settings"
+    "config/settings",
+    "**/migrations/**",
 ]
 
 [project]

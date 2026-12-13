@@ -7,6 +7,18 @@ from django.urls import reverse_lazy
 from django.views import generic
 from django.views.generic.detail import SingleObjectMixin
 
+from apps.core.mixins import (
+    AjaxResponseMixin,
+    CustomAjaxDeleteMixin,
+    CustomGetFormUserMixin,
+    GetFormWithDepotAndInitialDataMixin,
+    GetFormWithDepotMixin,
+    TabContextMixin,
+)
+from apps.core.selenium import get_chrome_driver
+from apps.users.mixins import GetUserMixin
+from apps.users.models import StandardUser
+
 from .forms import (
     BankForm,
     BankSelectForm,
@@ -24,17 +36,6 @@ from .forms import (
 )
 from .mixins import GetDepotMixin
 from .models import Bank, Depot, Dividend, Flow, Price, PriceFetcher, Stock, Trade
-from apps.core.mixins import (
-    AjaxResponseMixin,
-    CustomAjaxDeleteMixin,
-    CustomGetFormUserMixin,
-    GetFormWithDepotAndInitialDataMixin,
-    GetFormWithDepotMixin,
-    TabContextMixin,
-)
-from apps.core.selenium import get_chrome_driver
-from apps.users.mixins import GetUserMixin
-from apps.users.models import StandardUser
 
 
 ###
@@ -108,7 +109,7 @@ class ResetDepotView(GetUserMixin, generic.View):
 
 
 class SetActiveDepotView(GetUserMixin, SingleObjectMixin, generic.View):
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ("get", "head", "options")
 
     def get_queryset(self):
         return self.get_user().stock_depots.all()
@@ -254,7 +255,7 @@ class DeletePriceFetcherView(GetUserMixin, CustomAjaxDeleteMixin, generic.Delete
 
 
 class RunPriceFetcherView(GetUserMixin, generic.View):
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ("get", "head", "options")
 
     def get(self, request, pk, *args, **kwargs):
         fetcher = get_object_or_404(PriceFetcher, pk=pk)

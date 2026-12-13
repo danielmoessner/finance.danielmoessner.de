@@ -19,11 +19,11 @@ class ViewsTestCase(TestCase):
         url = reverse_lazy("alternative:index")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=stats".format(url))
+        response = self.client.get(f"{url}?tab=stats")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=alternatives".format(url))
+        response = self.client.get(f"{url}?tab=alternatives")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=calculated".format(url))
+        response = self.client.get(f"{url}?tab=calculated")
         self.assertEqual(response.status_code, 200)
 
     def test_account_view(self):
@@ -36,11 +36,11 @@ class ViewsTestCase(TestCase):
         url = reverse_lazy("alternative:alternative", args=[alternative.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=stats".format(url))
+        response = self.client.get(f"{url}?tab=stats")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=data".format(url))
+        response = self.client.get(f"{url}?tab=data")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=calculated".format(url))
+        response = self.client.get(f"{url}?tab=calculated")
         self.assertEqual(response.status_code, 200)
 
 

@@ -33,12 +33,8 @@
             <li>
                 {{ buttons.navigationButton("Banking", url("banking:index") +"?tab=accounts" , active=("banking" in request.path)) }}
             </li>
-            <li>
-                {{ buttons.navigationButton("Crypto", url('crypto:index') , active=("crypto" in request.path)) }}
-            </li>
-            <li>
-                {{ buttons.navigationButton("Stocks", url('stocks:index') , active=("stocks" in request.path)) }}
-            </li>
+            <li>{{ buttons.navigationButton("Crypto", url('crypto:index') , active=("crypto" in request.path)) }}</li>
+            <li>{{ buttons.navigationButton("Stocks", url('stocks:index') , active=("stocks" in request.path)) }}</li>
             <li>
                 {{ buttons.navigationButton("Alternative", url('alternative:index') , active=("alternative" in request.path)) }}
             </li>

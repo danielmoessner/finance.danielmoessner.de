@@ -6,7 +6,7 @@ import pytz
 from django.test import TestCase
 
 import apps.core.return_calculation as rc
-import apps.core.utils as utils
+from apps.core import utils
 
 
 def get_aware_datetimes(dates):

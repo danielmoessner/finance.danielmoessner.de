@@ -62,7 +62,7 @@ class IndexView(UserPassesTestMixin, TabContextMixin, generic.DetailView):
 def init_banking(request, pk):
     user = request.user
     depot = user.create_random_banking_data()
-    message = "{} was created.".format(depot.name)
+    message = f"{depot.name} was created."
     messages.success(request, message)
     url = "{}?tab=banking".format(reverse_lazy("users:settings", args=[user.pk]))
     return HttpResponseRedirect(url)
@@ -71,7 +71,7 @@ def init_banking(request, pk):
 def init_crypto(request, pk):
     user = request.user
     depot = user.create_random_crypto_data()
-    message = "{} was created.".format(depot.name)
+    message = f"{depot.name} was created."
     messages.success(request, message)
     url = "{}?tab=crypto".format(reverse_lazy("users:settings", args=[user.pk]))
     return HttpResponseRedirect(url)
@@ -80,7 +80,7 @@ def init_crypto(request, pk):
 def init_alternative(request, pk):
     user = request.user
     depot = user.create_random_alternative_data()
-    message = "{} was created.".format(depot.name)
+    message = f"{depot.name} was created."
     messages.success(request, message)
     url = "{}?tab=alternative".format(reverse_lazy("users:settings", args=[user.pk]))
     return HttpResponseRedirect(url)
@@ -89,7 +89,7 @@ def init_alternative(request, pk):
 def init_stocks(request, pk):
     user = request.user
     depot = user.create_random_stocks_data()
-    message = "{} was created.".format(depot.name)
+    message = f"{depot.name} was created."
     messages.success(request, message)
     url = "{}?tab=stocks".format(reverse_lazy("users:settings", args=[user.pk]))
     return HttpResponseRedirect(url)

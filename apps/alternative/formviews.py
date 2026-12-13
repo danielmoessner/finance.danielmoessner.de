@@ -1,5 +1,5 @@
 import json
-from typing import Callable
+from collections.abc import Callable
 
 from django.contrib import messages
 from django.http import HttpResponse, HttpResponseRedirect
@@ -74,7 +74,7 @@ class DeleteDepotView(
 
 
 class SetActiveDepotView(GetUserMixin, SingleObjectMixin, generic.View):
-    http_method_names = ["get", "head", "options"]
+    http_method_names = ("get", "head", "options")
 
     def get_queryset(self):
         return self.get_user().alternative_depots.all()

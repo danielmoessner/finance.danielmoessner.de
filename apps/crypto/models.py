@@ -49,15 +49,15 @@ class Depot(CoreDepot):
         return float(self.value or 0)
 
     def __get_flow_df(self):
-        statement = """
+        statement = f"""
             select 
                 date(date) as date,
                 sum(flow) as flow
             from crypto_flow f
             join crypto_account a on f.account_id=a.id
-            where a.depot_id = {}
+            where a.depot_id = {self.pk}
             group by date(date)
-        """.format(self.pk)
+        """
         assert str(self.pk) in statement
         return get_df_from_database(statement, ["date", "flow"])
 
@@ -80,7 +80,7 @@ class Depot(CoreDepot):
     def get_value_display(self):
         if self.value is None:
             return "404"
-        return "{:,.2f} €".format(self.value)
+        return f"{self.value:,.2f} €"
 
     def get_current_return_display(self):
         if self.current_return is None:
@@ -90,7 +90,7 @@ class Depot(CoreDepot):
     def get_invested_capital_display(self):
         if self.invested_capital is None:
             return "404"
-        return "{:,.2f} €".format(self.invested_capital)
+        return f"{self.invested_capital:,.2f} €"
 
     def get_stats(self):
         return {
@@ -160,16 +160,14 @@ class Account(CoreAccount):
     def get_value_display(self):
         if self.value is None:
             return "404"
-        return "{:.2f} €".format(self.value)
+        return f"{self.value:.2f} €"
 
     def transfer_value(self, val: float, date: datetime, description: str):
         asset, _ = Asset.objects.get_or_create(depot=self.depot, symbol="EUR")
         Flow.objects.create(account=self, date=date, flow=val, asset=asset)
 
     def get_asset_stats(self, asset):
-        stats, created = AccountAssetStats.objects.get_or_create(
-            asset=asset, account=self
-        )
+        stats, _ = AccountAssetStats.objects.get_or_create(asset=asset, account=self)
         return stats
 
     def get_amount_asset_before_date(
@@ -236,7 +234,7 @@ class Asset(models.Model):
         price_fetchers: QuerySet["PriceFetcher"]
 
     def __str__(self):
-        return "{}".format(self.symbol)
+        return f"{self.symbol}"
 
     def save(self, *args, **kwargs):
         # uppercase the symbol for convenience
@@ -257,15 +255,15 @@ class Asset(models.Model):
 
     def get_price_df(self):
         # this statement retreives all prices and groups them by date.
-        statement = """
+        statement = f"""
             select
                 date(date) as date,
                 max(price) as price
             from crypto_price
-            where symbol='{}'
+            where symbol='{self.symbol}'
             group by date(date)
             order by date asc
-        """.format(self.symbol)
+        """
         # get and return the df
         df = self.get_df_from_database(statement, ["date", "price"])
         return df
@@ -327,9 +325,7 @@ class Asset(models.Model):
         return df
 
     def __get_account_stats(self, account: Account):
-        stats, created = AccountAssetStats.objects.get_or_create(
-            asset=self, account=account
-        )
+        stats, _ = AccountAssetStats.objects.get_or_create(asset=self, account=account)
         return stats
 
     def get_amount_account(self, account: Account):
@@ -360,7 +356,7 @@ class Asset(models.Model):
             return "404"
         if price.is_old:
             return "OLD"
-        return "{:.2f} €".format(price.price)
+        return f"{price.price:.2f} €"
 
     def get_top_price_display(self) -> str:
         if self.top_price is None:
@@ -370,17 +366,17 @@ class Asset(models.Model):
     def get_value_display(self) -> str:
         if self.value is None:
             return "404"
-        return "{:.2f} €".format(self.value)
+        return f"{self.value:.2f} €"
 
     def get_amount_display(self) -> str:
         if self.amount is None:
             return "404"
-        return "{:.8f}".format(self.amount)
+        return f"{self.amount:.8f}"
 
     def get_amount_display_short(self) -> str:
         if self.amount is None:
             return "404"
-        return "{:.2f}".format(self.amount)
+        return f"{self.amount:.2f}"
 
     # setters
     def reset(self):
@@ -443,14 +439,10 @@ class Asset(models.Model):
         top_price = Price.objects.filter(symbol=self.symbol, date__gt=date).aggregate(
             Max("price")
         )["price__max"]
-        if self.price is None:
-            self.top_price = "404"
-        elif top_price is None:
+        if self.price is None or top_price is None:
             self.top_price = "404"
         else:
-            self.top_price = "{:.2f}/{:.2f}".format(
-                top_price, float(top_price) - self.price
-            )
+            self.top_price = f"{top_price:.2f}/{float(top_price) - self.price:.2f}"
 
 
 class AccountAssetStats(models.Model):
@@ -474,12 +466,12 @@ class AccountAssetStats(models.Model):
     def get_amount_display(self) -> str:
         if self.amount is None:
             return "404"
-        return "{:.8f}".format(self.amount)
+        return f"{self.amount:.8f}"
 
     def get_value_display(self) -> str:
         if self.value is None:
             return "404"
-        return "{:.2f} €".format(self.value)
+        return f"{self.value:.2f} €"
 
     def get_amount_before_date(
         self, date, exclude_transactions=None, exclude_trades=None, exclude_flows=None
@@ -608,7 +600,7 @@ class Trade(models.Model):
     )
 
     class Meta:
-        ordering = ["-date"]
+        ordering = ("-date",)
         unique_together = ("account", "date")
 
     def __str__(self):
@@ -617,9 +609,7 @@ class Trade(models.Model):
         buy_amount = str(self.buy_amount)
         sell_asset = str(self.sell_asset)
         sell_amount = str(self.sell_amount)
-        return "{} {} {} {} {} {}".format(
-            self.get_date(), account, buy_amount, buy_asset, sell_amount, sell_asset
-        )
+        return f"{self.get_date()} {account} {buy_amount} {buy_asset} {sell_amount} {sell_asset}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -642,7 +632,7 @@ class Trade(models.Model):
     @property
     def price_str(self):
         price, symbol = self.price
-        return "{:.2f} {}".format(price, symbol)
+        return f"{price:.2f} {symbol}"
 
     def get_date(self):
         return timezone.localtime(self.date).strftime("%d.%m.%Y %H:%M")
@@ -651,10 +641,8 @@ class Trade(models.Model):
         deps: list[Asset | Account | AccountAssetStats | Depot] = []
         deps.append(self.buy_asset)
         deps.append(self.sell_asset)
-        for d in self.account.asset_stats.filter(asset=self.buy_asset):
-            deps.append(d)
-        for d in self.account.asset_stats.filter(asset=self.sell_asset):
-            deps.append(d)
+        deps.extend(self.account.asset_stats.filter(asset=self.buy_asset))
+        deps.extend(self.account.asset_stats.filter(asset=self.sell_asset))
         deps.append(self.account)
         deps.append(self.account.depot)
         for dep in deps:
@@ -679,9 +667,7 @@ class Transaction(models.Model):
         unique_together = (("from_account", "date"), ("to_account", "date"))
 
     def __str__(self):
-        return "{} {} {} {} {}".format(
-            self.asset, self.date, self.from_account, self.to_account, self.amount
-        )
+        return f"{self.asset} {self.date} {self.from_account} {self.to_account} {self.amount}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -698,11 +684,9 @@ class Transaction(models.Model):
     # setters
     def reset_deps(self):
         deps: list[Asset | Account | AccountAssetStats | Depot] = [self.asset]
-        for d in self.from_account.asset_stats.filter(asset=self.asset):
-            deps.append(d)
+        deps.extend(self.from_account.asset_stats.filter(asset=self.asset))
         deps.append(self.from_account)
-        for d in self.to_account.asset_stats.filter(asset=self.asset):
-            deps.append(d)
+        deps.extend(self.to_account.asset_stats.filter(asset=self.asset))
         deps.append(self.to_account)
         deps.append(self.to_account.depot)
         for dep in deps:
@@ -718,7 +702,7 @@ class Price(models.Model):
         unique_together = ("symbol", "date")
 
     def __str__(self):
-        return "{} {} {}".format(self.symbol, self.get_date(), self.price)
+        return f"{self.symbol} {self.get_date()} {self.price}"
 
     @property
     def is_old(self):
@@ -768,7 +752,7 @@ class Flow(models.Model):
         unique_together = ("account", "date")
 
     def __str__(self):
-        return "{} {} {}".format(self.get_date(), self.account, self.flow)
+        return f"{self.get_date()} {self.account} {self.flow}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -806,7 +790,7 @@ class PriceFetcher(models.Model):
 
     def __str__(self):
         if self.fetcher_type in ["WEBSITE", "SELENIUM"]:
-            return "{} - {}".format(self.fetcher_type, self.url)
+            return f"{self.fetcher_type} - {self.url}"
         return self.fetcher_type
 
     @property
@@ -821,7 +805,7 @@ class PriceFetcher(models.Model):
             return SeleniumFetcher
         elif self.fetcher_type == "COINGECKO":
             return CoinGeckoFetcher
-        raise ValueError("unknown type {}".format(self.fetcher_type))
+        raise ValueError(f"unknown type {self.fetcher_type}")
 
     @property
     def fetcher_input(
@@ -833,7 +817,7 @@ class PriceFetcher(models.Model):
             return SeleniumFetcherInput(**self.data)
         elif self.fetcher_type == "COINGECKO":
             return CoinGeckoFetcherInput(**self.data)
-        raise ValueError("unknown type {}".format(self.fetcher_type))
+        raise ValueError(f"unknown type {self.fetcher_type}")
 
     def run(self):
         fetcher: Fetcher = self.fetcher_class()
@@ -846,13 +830,7 @@ class PriceFetcher(models.Model):
 
     def save_price(self, price):
         asset = self.asset
-        price = Price(
-            **{
-                "symbol": asset.symbol,
-                "date": timezone.now(),
-                "price": price,
-            }
-        )
+        price = Price(symbol=asset.symbol, date=timezone.now(), price=price)
         price.save()
         self.error = ""
         self.save()

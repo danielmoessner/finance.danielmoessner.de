@@ -76,14 +76,14 @@ class VBucket(BaseModel):
 
     def get_amount(self) -> str:
         amount = self.value
-        return "{:,.2f} €".format(amount)
+        return f"{amount:,.2f} €"
 
     def get_percentage(self) -> str:
         percentage = self.percentage
-        return "{:,.2f} %".format(percentage)
+        return f"{percentage:,.2f} %"
 
     def get_wanted_percentage(self) -> str:
-        ret = "{:,.2f} %".format(self.actual_wanted_percentage)
+        ret = f"{self.actual_wanted_percentage:,.2f} %"
         return ret
 
     def get_diff(self) -> str:
@@ -92,14 +92,14 @@ class VBucket(BaseModel):
         wanted = self.actual_wanted_percentage * self.total_value / 100
         amount = self.value
         diff = wanted - amount
-        return "{:,.2f} €".format(diff)
+        return f"{diff:,.2f} €"
 
 
 def build_vtotal(buckets: list[VBucket], total: float) -> dict[str, str]:
     context = {}
-    context["amount"] = "{:,.2f} €".format(total)
+    context["amount"] = f"{total:,.2f} €"
     wanted = sum([b.actual_wanted_percentage for b in buckets]) if buckets else 0
-    context["wanted"] = "{:,.2f} %".format(wanted)
+    context["wanted"] = f"{wanted:,.2f} %"
     actual = sum(list_map(buckets, lambda x: x.percentage), 0.0)
-    context["percentage"] = "{:,.2f} %".format(actual)
+    context["percentage"] = f"{actual:,.2f} %"
     return context

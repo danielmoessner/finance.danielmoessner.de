@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 import pandas as pd
+import requests
 from django import forms
 from django.contrib.sessions.backends.base import SessionBase
 from django.db import transaction
@@ -26,7 +27,7 @@ class DepotForm(forms.ModelForm):
         fields = ("name",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.user = user
 
 
@@ -37,7 +38,7 @@ class DepotSelectForm(forms.Form):
         fields = ("depot",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["depot"].queryset = user.banking_depots.all()
 
 
@@ -58,7 +59,7 @@ class AccountForm(forms.ModelForm):
         )
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(AccountForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
         self.fields["bucket"].queryset = depot.user.buckets.all()
 
@@ -70,7 +71,7 @@ class AccountSelectForm(forms.Form):
         fields = ("account",)
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(AccountSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["account"].queryset = depot.accounts.filter(is_archived=True)
 
 
@@ -85,7 +86,7 @@ class CategoryForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(CategoryForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
 
 
@@ -96,7 +97,7 @@ class CategorySelectForm(forms.Form):
         fields = ("category",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(CategorySelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["category"].queryset = depot.categories.all()
 
 
@@ -106,7 +107,7 @@ class ChangeField(forms.DecimalField):
             "pattern": r"-?\d+(.|,)?\d{0,2}",
             "title": "A number with 2 decimal places.",
         }
-        super().__init__(widget=forms.TextInput(attrs=attrs), *args, **kwargs)
+        super().__init__(*args, widget=forms.TextInput(attrs=attrs), **kwargs)
 
     def to_python(self, value):
         if isinstance(value, str):
@@ -135,7 +136,7 @@ class ChangeForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(ChangeForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["account"].queryset = depot.accounts.all()
         self.fields["category"].queryset = depot.categories.order_by("-changes_count")
         self.fields["date"].initial = datetime.now()
@@ -345,10 +346,10 @@ class CsvImportForm(forms.ModelForm):
         }
         changes = []
         for row in df.itertuples(index=False):
-            date = getattr(row, "Datum")
-            category_name: str = getattr(row, "Kategorie")
-            description = getattr(row, "Beschreibung")
-            amount = getattr(row, "Cashflow")
+            date = row.Datum
+            category_name: str = row.Kategorie
+            description = row.Beschreibung
+            amount = row.Cashflow
             date = datetime.strptime(date, "%d.%m.%Y").replace(
                 hour=12, minute=0, tzinfo=timezone.get_current_timezone()
             )
@@ -391,7 +392,14 @@ class ComdirectStartLoginForm(forms.ModelForm):
         try:
             self.session.pop("comdirect_expired_challenge_retries", None)
             self.instance.start_login_flow(self.session)
-        except Exception as e:
+        except (
+            requests.RequestException,
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            RuntimeError,
+        ) as e:
             self.errors["__all__"] = self.error_class([str(e)])
             return False
         return True
@@ -424,11 +432,25 @@ class ComdirectCompleteLoginForm(forms.ModelForm):
                 self.session["comdirect_expired_challenge_retries"] = 1
                 try:
                     self.instance.start_login_flow(self.session)
-                except Exception as restart_error:
+                except (
+                    requests.RequestException,
+                    ValueError,
+                    KeyError,
+                    IndexError,
+                    TypeError,
+                    RuntimeError,
+                ) as restart_error:
                     self.instance.reset(self.session)
                     self.errors["__all__"] = self.error_class([str(restart_error)])
                     return False
-            except Exception as e:
+            except (
+                requests.RequestException,
+                ValueError,
+                KeyError,
+                IndexError,
+                TypeError,
+                RuntimeError,
+            ) as e:
                 self.instance.reset(self.session)
                 self.errors["__all__"] = self.error_class([str(e)])
                 return False
@@ -461,7 +483,14 @@ class ComdirectImportChangesForm(forms.ModelForm):
         while True:
             try:
                 earliest = self.instance.import_transactions(self.session, page=page)
-            except Exception as e:
+            except (
+                requests.RequestException,
+                ValueError,
+                KeyError,
+                IndexError,
+                TypeError,
+                RuntimeError,
+            ) as e:
                 self.instance.reset(self.session)
                 self.errors["__all__"] = self.error_class([str(e)])
                 return False

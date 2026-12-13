@@ -28,7 +28,7 @@ class MarketstackFetcher(Fetcher):
 
         symbols = ",".join(symbols)
         params = {"access_key": settings.MARKETSTACK_API_KEY}
-        url = "http://api.marketstack.com/v1/eod/latest?symbols={}".format(symbols)
+        url = f"http://api.marketstack.com/v1/eod/latest?symbols={symbols}"
         logger.info(f"fetching prices from marketstack for '{symbols}'")
         api_result = requests.get(url, params)
         api_response = api_result.json()

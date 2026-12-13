@@ -1,13 +1,15 @@
 from datetime import datetime
+from typing import ClassVar
 
 from django import forms
 from django.db.models import Q
 from django.utils import timezone
 from pydantic import ValidationError
 
-from .models import Account, Asset, Depot, Flow, Price, PriceFetcher, Trade, Transaction
 from apps.core.fetchers.website import WebsiteFetcherInput
 from apps.crypto.fetchers.coingecko import CoinGeckoFetcherInput
+
+from .models import Account, Asset, Depot, Flow, Price, PriceFetcher, Trade, Transaction
 
 
 # depot
@@ -17,7 +19,7 @@ class DepotForm(forms.ModelForm):
         fields = ("name",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.user = user
 
 
@@ -28,7 +30,7 @@ class DepotSelectForm(forms.Form):
         fields = ("depot",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["depot"].queryset = user.crypto_depots.all()
 
 
@@ -45,7 +47,7 @@ class AccountForm(forms.ModelForm):
         fields = ("name",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(AccountForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
 
 
@@ -56,7 +58,7 @@ class AccountSelectForm(forms.Form):
         fields = ("account",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(AccountSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["account"].queryset = depot.accounts.all()
 
 
@@ -68,7 +70,7 @@ class AssetForm(forms.ModelForm):
             "symbol",
             "bucket",
         )
-        help_texts = {
+        help_texts: ClassVar[dict[str, str]] = {
             "symbol": (
                 "It's not advised to change the symbol of"
                 " an asset as the prices of the asset will change."
@@ -114,7 +116,7 @@ class TradeForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(TradeForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["account"].queryset = depot.accounts.order_by("name")
         self.fields["buy_asset"].queryset = depot.assets.order_by("symbol")
         self.fields["sell_asset"].queryset = depot.assets.order_by("symbol")
@@ -156,7 +158,7 @@ class TradeForm(forms.ModelForm):
         if available_amount < sell_amount:
             message = (
                 "There is not enough asset on this account to support this trade. "
-                "There is {} available.".format(available_amount)
+                f"There is {available_amount} available."
             )
             raise forms.ValidationError(message)
 
@@ -183,7 +185,7 @@ class TransactionForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(TransactionForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["asset"].queryset = depot.assets.order_by("symbol")
         self.fields["from_account"].queryset = depot.accounts.order_by("name")
         self.fields["to_account"].queryset = depot.accounts.order_by("name")
@@ -222,7 +224,7 @@ class TransactionForm(forms.ModelForm):
             message = (
                 "There is not enough asset on this account"
                 " to support this transaction. "
-                "There is {} available".format(available_amount)
+                f"There is {available_amount} available"
             )
             raise forms.ValidationError(message)
 
@@ -246,7 +248,7 @@ class FlowForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(FlowForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.asset = depot.assets.get(symbol="EUR")
         self.fields["account"].queryset = depot.accounts.all()
         self.fields["date"].initial = timezone.now().replace(hour=12, minute=0)
@@ -282,10 +284,10 @@ class FlowForm(forms.ModelForm):
 class PriceFetcherForm(forms.ModelForm):
     class Meta:
         model = PriceFetcher
-        fields = ["asset", "fetcher_type", "data"]
+        fields = ("asset", "fetcher_type", "data")
 
     def __init__(self, depot, *args, **kwargs):
-        super(PriceFetcherForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["asset"].queryset = depot.assets.all()
 
     def _create_human_error(self, error: ValidationError) -> str:
@@ -312,7 +314,7 @@ class PriceFetcherForm(forms.ModelForm):
 
     def clean_fetcher_type(self):
         type = self.cleaned_data["fetcher_type"]
-        if type not in map(lambda x: x[0], PriceFetcher.PRICE_FETCHER_TYPES):
+        if type not in (choice[0] for choice in PriceFetcher.PRICE_FETCHER_TYPES):
             raise forms.ValidationError("This type is not supported.")
         return type
 

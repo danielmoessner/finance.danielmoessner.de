@@ -1,9 +1,12 @@
-chown -R root:www-data ./
-chmod -R 750 ./
-find ./ -type f -print0|xargs -0 chmod 740
+#!/usr/bin/env bash
+find . \( -path './.git' -o -path './tmp/venv' \) -prune -o \
+    -exec chown root:www-data {} +
+find . \( -path './.git' -o -path './tmp/venv' \) -prune -o \
+    -type d -exec chmod 750 {} + -o -type f -exec chmod 640 {} +
+chmod 750 ./call-deploy.sh ./deploy.sh ./permissions.sh ./precommit.sh \
+    ./pull-db.sh ./push-db.sh ./run.sh ./manage.py ./production_manage.py
 chmod -R 770 ./tmp/media
-find ./tmp/media -type f -print0|xargs -0 chmod 760
+find ./tmp/media -type f -exec chmod 660 {} +
 chmod 770 ./tmp
-chmod 760 ./tmp/django.log
-chmod -R 760 ./tmp/db.sqlite3
+chmod 660 ./tmp/django.log ./tmp/db.sqlite3
 chmod 755 ./tmp/venv/lib/python3.11/site-packages/selenium/webdriver/common/linux/selenium-manager

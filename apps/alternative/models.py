@@ -6,7 +6,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 import apps.core.return_calculation as rc
-import apps.core.utils as utils
+from apps.core import utils
 from apps.core.models import Depot as CoreDepot
 from apps.overview.models import Bucket
 from apps.users.models import StandardUser
@@ -38,7 +38,7 @@ class Depot(CoreDepot):
     def get_value_display(self) -> str:
         if self.value is None:
             return "404"
-        return "{:,.2f} €".format(self.value)
+        return f"{self.value:,.2f} €"
 
     def __get_number_from_database(self, statement):
         assert str(self.pk) in statement
@@ -59,17 +59,17 @@ class Depot(CoreDepot):
         self.save()
 
     def calculate_value(self):
-        statement = """
+        statement = f"""
             select sum(value) as value
             from alternative_value v
             left join alternative_alternative a on v.alternative_id = a.id
-            where depot_id = {}
+            where depot_id = {self.pk}
             and (date, alternative_id) in (
                 select max(date) as date, v.alternative_id
                 from alternative_value v
                 group by v.alternative_id
             )
-            """.format(self.pk)
+            """
         self.value = self.__get_number_from_database(statement)
 
     def reset_all(self):
@@ -105,7 +105,7 @@ class Alternative(models.Model):
         unique_together = ("depot", "name")
 
     def __str__(self):
-        return "{}".format(self.name)
+        return f"{self.name}"
 
     # getters
     def get_bucket_value(self) -> float:
@@ -133,53 +133,53 @@ class Alternative(models.Model):
     def get_value_display(self) -> str:
         value = self.get_value()
         if value is not None:
-            return "{:.2f} €".format(value)
+            return f"{value:.2f} €"
         return "404"
 
     def get_profit_display(self) -> str:
         if self.profit is not None:
-            return "{:.2f} €".format(self.profit)
+            return f"{self.profit:.2f} €"
         return "404"
 
     def get_invested_capital_display(self) -> str:
         if self.invested_capital is not None:
-            return "{:.2f} €".format(self.invested_capital)
+            return f"{self.invested_capital:.2f} €"
         return "404"
 
     def get_current_return_display(self):
         if self.current_return is not None:
-            return "{:.0f} %".format(self.current_return * 100)
+            return f"{self.current_return * 100:.0f} %"
         return "404"
 
     def get_value_df(self):
         if not hasattr(self, "value_df"):
-            statement = """
+            statement = f"""
                 select date(date) as date,
                        value      as value
                 from alternative_value v
-                where v.alternative_id = {}
+                where v.alternative_id = {self.pk}
                   and v.date in (
                     select max(date)
                     from alternative_value
-                    where alternative_id = {}
+                    where alternative_id = {self.pk}
                     group by date(date)
                 )
-            """.format(self.pk, self.pk)
+            """
             # get the flow df
             self.value_df = utils.get_df_from_database(statement, ["date", "value"])
         return self.value_df
 
     def get_flow_df(self):
         if not hasattr(self, "flow_df"):
-            statement = """
+            statement = f"""
                 select 
                     date(date) as date,
                     sum(flow) as flow
                 from alternative_flow f
                 join alternative_alternative a on f.alternative_id=a.id
-                where a.id = {}
+                where a.id = {self.pk}
                 group by date(date)
-            """.format(self.pk)
+            """
             # get the flow df
             self.flow_df = utils.get_df_from_database(statement, ["date", "flow"])
         return self.flow_df
@@ -234,7 +234,7 @@ class Value(models.Model):
         unique_together = ("alternative", "date")
 
     def __str__(self):
-        return "{}: {} {}".format(self.alternative, self.get_date(), self.value)
+        return f"{self.alternative}: {self.get_date()} {self.value}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -265,7 +265,7 @@ class Flow(models.Model):
         unique_together = ("alternative", "date")
 
     def __str__(self):
-        return "{}: {} {}".format(self.alternative, self.get_date(), self.flow)
+        return f"{self.alternative}: {self.get_date()} {self.flow}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

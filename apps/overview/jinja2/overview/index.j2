@@ -7,90 +7,95 @@
     {% import "symbols/modal.j2" as mg %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats') ) }}
-            {{ bg.hrefButton("Buckets", request.path + '?tab=buckets', active=(tab=='buckets') ) }}
-            {{ bg.hrefButton("Charts", request.path + '?tab=charts', active=(tab=='charts') ) }}
-            {{ bg.dropdownButton("Calculations", active=(tab=="values" or tab=="flows") ) }}
+            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=='stats')) }}
+            {{ bg.hrefButton("Buckets", request.path + '?tab=buckets', active=(tab=='buckets')) }}
+            {{ bg.hrefButton("Charts", request.path + '?tab=charts', active=(tab=='charts')) }}
+            {{ bg.dropdownButton("Calculations", active=(tab=="values" or tab=="flows")) }}
             <div class="dropdown-menu" data-dropdown-menu>
                 <a class="dropdown-item" href="?tab=values">Values</a>
             </div>
         </div>
     </div>
-    {% include 'symbols/stats.j2' %}
-    {% if tab=='values' %}
-        <div class="table-scroll mb-4"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    {% for column in value_df.columns %}<th class="text-end" scope="col">{{ column }}</th>{% endfor %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for index, row in value_df.iterrows() %}
+    {% include "symbols/stats.j2" %}
+    {% if tab=="values" %}
+        <div class="table-scroll mb-4">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ index.strftime("%d.%m.%Y") }}</td>
-                        {% for value in row %}
-                            <td class="text-end">{{ "%.2f"|format(value) }}</td>
-                        {% endfor %}
+                        <th scope="col">Date</th>
+                        {% for column in value_df.columns %}<th class="text-end"
+                                                                scope="col">{{ column }}</th>{% endfor %}
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table></div>
+                </thead>
+                <tbody>
+                    {% for index, row in value_df.iterrows() %}
+                        <tr>
+                            <td>{{ index.strftime("%d.%m.%Y") }}</td>
+                            {% for value in row %}
+                                <td class="text-end">{{ "%.2f"|format(value) }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='buckets' %}
+    {% if tab=="buckets" %}
         {{ mg.djangoModal('Edit Bucket', 'editBucket') }}
         {{ mg.djangoModal('Delete Bucket', 'deleteBucket') }}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Bucket</th>
-                    <th class="text-end" scope="col">Amount</th>
-                    <th class="text-end" scope="col">Percentage</th>
-                    <th class="text-end" scope="col">Wanted</th>
-                    <th class="text-end" scope="col">Diff</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for bucket in buckets %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ bucket.name }}</td>
-                        <td class="text-end">{{ bucket.get_amount() }}</td>
-                        <td class="text-end">{{ bucket.get_percentage() }}</td>
-                        <td class="text-end">{{ bucket.get_wanted_percentage() }}</td>
-                        <td class="text-end">{{ bucket.get_diff() }}</td>
-                        <td>
-                            <div class="flex items-center justify-end gap-1">
-                                {% if bucket.pk %}
-                                    {{ bg.modalButton("Edit", "#editBucket", url("overview:edit_bucket", args=[bucket.pk]) ) }}
-                                    {{ bg.modalButton("Delete", "#deleteBucket", url("overview:delete_bucket", args=[bucket.pk]) ) }}
-                                {% else %}
-                                    {{ bg.hrefButton("Open", url("overview:bucket", args=[bucket.name]) ) }}
-                                {% endif %}
+                        <th scope="col">Bucket</th>
+                        <th class="text-end" scope="col">Amount</th>
+                        <th class="text-end" scope="col">Percentage</th>
+                        <th class="text-end" scope="col">Wanted</th>
+                        <th class="text-end" scope="col">Diff</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bucket in buckets %}
+                        <tr>
+                            <td>{{ bucket.name }}</td>
+                            <td class="text-end">{{ bucket.get_amount() }}</td>
+                            <td class="text-end">{{ bucket.get_percentage() }}</td>
+                            <td class="text-end">{{ bucket.get_wanted_percentage() }}</td>
+                            <td class="text-end">{{ bucket.get_diff() }}</td>
+                            <td>
+                                <div class="flex items-center justify-end gap-1">
+                                    {% if bucket.pk %}
+                                        {{ bg.modalButton("Edit", "#editBucket", url("overview:edit_bucket", args=[bucket.pk])) }}
+                                        {{ bg.modalButton("Delete", "#deleteBucket", url("overview:delete_bucket", args=[bucket.pk])) }}
+                                    {% else %}
+                                        {{ bg.hrefButton("Open", url("overview:bucket", args=[bucket.name])) }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td>Total</td>
+                        <td class="text-end">{{ total.amount }}</td>
+                        <td class="text-end">{{ total.percentage }}</td>
+                        <td class="text-end">{{ total.wanted }}</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Bucket', 'addBucket') }}
+                                {{ bg.modalButton('Add Bucket', '#addBucket', url("overview:add_bucket")) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td>Total</td>
-                    <td class="text-end">{{ total.amount }}</td>
-                    <td class="text-end">{{ total.percentage }}</td>
-                    <td class="text-end">{{ total.wanted }}</td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td colspan="6">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Bucket', 'addBucket') }}
-                            {{ bg.modalButton('Add Bucket', '#addBucket', url("overview:add_bucket") ) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
-    {% if tab=='charts' %}
-        {% include 'overview/symbols/total_chart.html' %}
+    {% if tab=="charts" %}
+        {% include "overview/symbols/total_chart.html" %}
     {% endif %}
 {% endblock %}

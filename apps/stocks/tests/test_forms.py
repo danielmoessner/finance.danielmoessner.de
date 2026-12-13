@@ -74,7 +74,7 @@ class FormValidationTestCase(StandardSetUpTestCase):
         with self.assertRaises(ValueError):
             self.create_trade("2020-05-04T23:23", self.bank, 1, 1, self.stock, "BUY")
 
-    def test_trade_can_not_be_inserted_before_another_trade_which_turns_balance_negative(  # noqa: E501
+    def test_trade_can_not_be_inserted_before_another_trade_which_turns_balance_negative(
         self,
     ):
         self.create_flow("2020-05-05T12:40", 1, self.bank)
@@ -82,7 +82,7 @@ class FormValidationTestCase(StandardSetUpTestCase):
         with self.assertRaises(ValueError):
             self.create_trade("2020-05-06T14:23", self.bank, 1, 1, self.stock, "BUY")
 
-    def test_trade_can_not_be_inserted_before_trade_with_enough_balance_after_certain_amount_of_time(  # noqa: E501
+    def test_trade_can_not_be_inserted_before_trade_with_enough_balance_after_certain_amount_of_time(
         self,
     ):
         self.create_flow("2020-05-05T12:40", 1, self.bank)
@@ -117,9 +117,7 @@ class BankArchiveTestCase(StandardSetUpTestCase):
         )
         delete_url = str(reverse_lazy("stocks:delete_bank"))
 
-        response = self.client.get(
-            reverse_lazy("stocks:index"), {"tab": "banks"}
-        )
+        response = self.client.get(reverse_lazy("stocks:index"), {"tab": "banks"})
         self.assertIn(active_bank, response.context["banks"])
         self.assertNotIn(archived_bank, response.context["banks"])
         self.assertNotIn(delete_url, response.content.decode())

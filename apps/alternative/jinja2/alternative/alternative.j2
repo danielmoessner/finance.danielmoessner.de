@@ -8,55 +8,57 @@
     {% import "symbols/modal.j2" as mg %}
     <div class="mt-2 mb-12 flex justify-center">
         <div class="tab-group" role="group" aria-label="Console">
-            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=="stats") ) }}
-            {{ bg.hrefButton("Data", request.path + '?tab=data', active=(tab=="data") ) }}
+            {{ bg.hrefButton("Stats", request.path + '?tab=stats', active=(tab=="stats")) }}
+            {{ bg.hrefButton("Data", request.path + '?tab=data', active=(tab=="data")) }}
         </div>
     </div>
-    {% include 'symbols/stats.j2' %}
-    {% if tab == 'data' %}
-        <div class="table-scroll mb-12"><table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th class="text-end" scope="col">Flow</th>
-                    <th class="text-end" scope="col">Value</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for data in flows_and_values %}
+    {% include "symbols/stats.j2" %}
+    {% if tab == "data" %}
+        <div class="table-scroll mb-12">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td>{{ localtime(data.date).strftime('%d.%m.%Y %H:%M') }}</td>
-                        <td class="text-end">{{ data.flow if "flow" in data else "" }}</td>
-                        <td class="text-end">{{ data.value if 'value' in data else "" }}</td>
-                        <td>
-                            <div class="flex justify-end gap-1">
-                                {% if 'flow' in data %}
-                                    {{ bg.modalButton("Edit", "#editFlow", url("alternative:edit_flow", args=[data.pk]) ) }}
-                                    {{ bg.modalButton("Delete", "#deleteFlow",  url("alternative:delete_flow", args=[data.pk]) ) }}
-                                    {{ mg.djangoModal('Edit Flow', 'editFlow') }}
-                                    {{ mg.djangoModal('Delete Flow', 'deleteFlow') }}
-                                {% elif 'value' in data %}
-                                    {{ bg.modalButton("Edit", "#editValue", url("alternative:edit_value", args=[data.pk]) ) }}
-                                    {{ bg.modalButton("Delete", "#deleteValue", url("alternative:delete_value", args=[data.pk]) ) }}
-                                    {{ mg.djangoModal('Edit Value', 'editValue') }}
-                                    {{ mg.djangoModal('Delete Value', 'deleteValue') }}
-                                {% endif %}
+                        <th scope="col">Date</th>
+                        <th class="text-end" scope="col">Flow</th>
+                        <th class="text-end" scope="col">Value</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in flows_and_values %}
+                        <tr>
+                            <td>{{ localtime(data.date).strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td class="text-end">{{ data.flow if "flow" in data else "" }}</td>
+                            <td class="text-end">{{ data.value if 'value' in data else "" }}</td>
+                            <td>
+                                <div class="flex justify-end gap-1">
+                                    {% if "flow" in data %}
+                                        {{ bg.modalButton("Edit", "#editFlow", url("alternative:edit_flow", args=[data.pk])) }}
+                                        {{ bg.modalButton("Delete", "#deleteFlow", url("alternative:delete_flow", args=[data.pk])) }}
+                                        {{ mg.djangoModal('Edit Flow', 'editFlow') }}
+                                        {{ mg.djangoModal('Delete Flow', 'deleteFlow') }}
+                                    {% elif "value" in data %}
+                                        {{ bg.modalButton("Edit", "#editValue", url("alternative:edit_value", args=[data.pk])) }}
+                                        {{ bg.modalButton("Delete", "#deleteValue", url("alternative:delete_value", args=[data.pk])) }}
+                                        {{ mg.djangoModal('Edit Value', 'editValue') }}
+                                        {{ mg.djangoModal('Delete Value', 'deleteValue') }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="flex gap-1">
+                                {{ mg.djangoModal('Add Flow', 'addFlow') }}
+                                {{ bg.modalButton('Add FLow', '#addFlow', url("alternative:add_flow") +"?alternative="+object.pk|string) }}
+                                {{ mg.djangoModal('Add Value', 'addValue') }}
+                                {{ bg.modalButton('Add Value', '#addValue', url("alternative:add_value") +"?alternative="+object.pk|string) }}
                             </div>
                         </td>
                     </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="5">
-                        <div class="flex gap-1">
-                            {{ mg.djangoModal('Add Flow', 'addFlow') }}
-                            {{ bg.modalButton('Add FLow', '#addFlow', url("alternative:add_flow") +"?alternative="+object.pk|string) }}
-                            {{ mg.djangoModal('Add Value', 'addValue') }}
-                            {{ bg.modalButton('Add Value', '#addValue', url("alternative:add_value") +"?alternative="+object.pk|string) }}
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table></div>
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 {% endblock %}

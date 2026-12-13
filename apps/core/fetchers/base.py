@@ -1,12 +1,10 @@
 import abc
-from typing import Generic, Mapping, TypeVar
+from collections.abc import Mapping
 
 from pydantic import BaseModel
 
-T = TypeVar("T", bound=BaseModel)
 
-
-class Fetcher(abc.ABC, Generic[T]):
+class Fetcher[T: BaseModel](abc.ABC):
     @abc.abstractmethod
     def fetch_single(self, data: T) -> tuple[bool, str | float]:
         raise NotImplementedError()

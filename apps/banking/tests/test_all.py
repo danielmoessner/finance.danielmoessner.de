@@ -124,9 +124,7 @@ class ViewsTestCase(TestCase):
         archived_account.save()
         delete_url = str(reverse_lazy("banking:delete_account"))
 
-        response = self.client.get(
-            reverse_lazy("banking:index"), {"tab": "accounts"}
-        )
+        response = self.client.get(reverse_lazy("banking:index"), {"tab": "accounts"})
         self.assertNotIn(archived_account, response.context["accounts"])
         self.assertNotIn(delete_url, response.content.decode())
 
@@ -143,14 +141,14 @@ class ViewsTestCase(TestCase):
         account = depot.accounts.first()
         assert account is not None
         category = create_category(depot, name="Budget average")
-        category.monthly_budget = Decimal("100")
+        category.monthly_budget = Decimal(100)
         category.save()
 
         current_month = timezone.localdate().replace(day=1)
         previous_month = (current_month - timedelta(days=1)).replace(day=1)
         for month, amount in (
-            (current_month, Decimal("-120")),
-            (previous_month, Decimal("-60")),
+            (current_month, Decimal(-120)),
+            (previous_month, Decimal(-60)),
         ):
             Change.objects.create(
                 account=account,
@@ -234,9 +232,9 @@ class ViewsTestCase(TestCase):
         url = reverse_lazy("banking:account", args=[account.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=stats".format(url))
+        response = self.client.get(f"{url}?tab=stats")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=changes".format(url))
+        response = self.client.get(f"{url}?tab=changes")
         self.assertEqual(response.status_code, 200)
 
     def test_account_change_search_matches_category_description_and_amount(self):
@@ -261,9 +259,7 @@ class ViewsTestCase(TestCase):
             "unique-search-description",
             "876543.21",
         ):
-            response = self.client.get(
-                url, {"tab": "changes", "q": search_query}
-            )
+            response = self.client.get(url, {"tab": "changes", "q": search_query})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(
                 [item.pk for item in response.context["changes"]], [change.pk]
@@ -346,13 +342,15 @@ class ViewsTestCase(TestCase):
 
         def import_transactions(_instance, session, page=0):
             session["comdirect_import_step"] = "import_completed"
-            return None
 
         with (
             patch.object(ComdirectImport, "start_login_flow", start_login),
             patch.object(ComdirectImport, "complete_login_flow", complete_login),
             patch.object(
-                ComdirectImport, "import_transactions", import_transactions
+                ComdirectImport,
+                "import_transactions",
+                autospec=True,
+                side_effect=import_transactions,
             ) as import_mock,
         ):
             start_response = self.client.post(url)
@@ -444,9 +442,9 @@ class ViewsTestCase(TestCase):
         url = reverse_lazy("banking:category", args=[category.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=stats".format(url))
+        response = self.client.get(f"{url}?tab=stats")
         self.assertEqual(response.status_code, 200)
-        response = self.client.get("{}?tab=changes".format(url))
+        response = self.client.get(f"{url}?tab=changes")
         self.assertEqual(response.status_code, 200)
 
     def test_bulk_change_category_moves_only_selected_changes(self):

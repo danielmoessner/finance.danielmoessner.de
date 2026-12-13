@@ -26,7 +26,7 @@ class DepotForm(forms.ModelForm):
         fields = ("name",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.user = user
 
 
@@ -37,7 +37,7 @@ class DepotSelectForm(forms.Form):
         fields = ("depot",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["depot"].queryset = user.stock_depots.all()
 
 
@@ -56,7 +56,7 @@ class BankForm(forms.ModelForm):
         fields = ("name", "bucket", "is_archived")
 
     def __init__(self, depot, *args, **kwargs):
-        super(BankForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
 
 
@@ -67,7 +67,7 @@ class BankSelectForm(forms.Form):
         fields = ("bank",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(BankSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["bank"].queryset = depot.banks.filter(is_archived=True)
 
 
@@ -80,7 +80,7 @@ class StockForm(forms.ModelForm):
         fields = ("name", "isin")
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(StockForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
 
 
@@ -90,7 +90,7 @@ class EditStockForm(forms.ModelForm):
         fields = ("name", "isin", "bucket")
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(EditStockForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
         self.fields["bucket"].queryset = depot.user.buckets.all()
 
@@ -102,7 +102,7 @@ class StockSelectForm(forms.Form):
         fields = ("stock",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(StockSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["stock"].queryset = depot.stocks.all()
 
 
@@ -112,10 +112,10 @@ class StockSelectForm(forms.Form):
 class PriceFetcherForm(forms.ModelForm):
     class Meta:
         model = PriceFetcher
-        fields = ["stock", "fetcher_type", "data"]
+        fields = ("stock", "fetcher_type", "data")
 
     def __init__(self, depot, *args, **kwargs):
-        super(PriceFetcherForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["stock"].queryset = depot.stocks.all()
 
     def _create_human_error(self, error: ValidationError) -> str:
@@ -142,7 +142,7 @@ class PriceFetcherForm(forms.ModelForm):
 
     def clean_fetcher_type(self):
         type = self.cleaned_data["fetcher_type"]
-        if type not in map(lambda x: x[0], PriceFetcher.PRICE_FETCHER_TYPES):
+        if type not in (choice[0] for choice in PriceFetcher.PRICE_FETCHER_TYPES):
             raise forms.ValidationError("This type is not supported.")
         return type
 
@@ -165,7 +165,7 @@ class FlowForm(forms.ModelForm):
         fields = ("bank", "date", "flow", "short_description")
 
     def __init__(self, depot, *args, **kwargs):
-        super(FlowForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["bank"].queryset = depot.banks.all()
         if self.instance.pk:
             self.fields["bank"].disabled = True
@@ -245,7 +245,7 @@ class DividendForm(forms.ModelForm):
         fields = ("bank", "stock", "date", "dividend")
 
     def __init__(self, depot, *args, **kwargs):
-        super(DividendForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["bank"].queryset = depot.banks.order_by("name")
         self.fields["stock"].queryset = depot.stocks.order_by("name")
         if self.instance.pk:
@@ -306,7 +306,7 @@ class TradeForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(TradeForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["bank"].queryset = depot.banks.order_by("name")
         self.fields["stock"].queryset = depot.stocks.order_by("name")
         if self.instance.pk:
@@ -351,7 +351,7 @@ class TradeForm(forms.ModelForm):
             if bank_balance - money_amount < 0:
                 msg = (
                     "There is not enough money on this bank to support this trade. "
-                    "This particular bank has {} € available.".format(bank_balance)
+                    f"This particular bank has {bank_balance} € available."
                 )
                 raise forms.ValidationError(msg)
             # check that the overall balance does not become

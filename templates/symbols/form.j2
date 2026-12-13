@@ -4,7 +4,7 @@
           action="{{ url }}"
           novalidate
           class="djangoform {{ form_classes }}">
-        {% include 'symbols/form_snippet.j2' %}
+        {% include "symbols/form_snippet.j2" %}
         {{ buttons.submitButton(text=submit_button_text, classes=submit_button_classes) }}
     </form>
 {% endmacro %}

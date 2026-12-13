@@ -2,6 +2,7 @@ import re
 
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, HttpUrl
+from selenium.common.exceptions import WebDriverException
 
 from apps.core.fetchers.base import Fetcher
 from apps.core.selenium import get_chrome_driver
@@ -19,7 +20,7 @@ class SeleniumFetcher(Fetcher):
             browser.get(str(data.website))
             browser.implicitly_wait(5)  # wait for the api requests to finish
             html = browser.page_source
-        except Exception as e:
+        except WebDriverException as e:
             return (
                 False,
                 f"An error occured while trying to connect to {data.website}: {e}.",

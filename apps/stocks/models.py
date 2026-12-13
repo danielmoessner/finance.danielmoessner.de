@@ -17,6 +17,11 @@ from apps.overview.models import Bucket
 from apps.stocks.fetchers.marketstack import MarketstackFetcher, MarketstackFetcherInput
 from apps.users.models import StandardUser
 
+
+class InvalidFlowDirection(ValueError):
+    pass
+
+
 ISIN = models.CharField(
     max_length=12,
     validators=[MinLengthValidator(12)],
@@ -47,10 +52,10 @@ class Depot(models.Model):
     class Meta:
         verbose_name = "Depot"
         verbose_name_plural = "Depots"
-        ordering = ["name"]
+        ordering = ("name",)
 
     def __str__(self):
-        return "{}".format(self.name)
+        return f"{self.name}"
 
     # setters
     def reset_all(self):
@@ -143,27 +148,27 @@ class Depot(models.Model):
     def get_balance_display(self):
         if self.balance is None:
             return "404"
-        return "{:.2f}".format(self.balance)
+        return f"{self.balance:.2f}"
 
     def get_value_display(self):
         if self.value is None:
             return "404"
-        return "{:.2f}".format(self.value)
+        return f"{self.value:.2f}"
 
     def get_inflow_display(self):
         if self.inflow_total is None:
             return "404"
-        return "{:.2f}".format(self.inflow_total)
+        return f"{self.inflow_total:.2f}"
 
     def get_outflow_display(self):
         if self.outflow_total is None:
             return "404"
-        return "{:.2f}".format(self.outflow_total)
+        return f"{self.outflow_total:.2f}"
 
     def get_invested_capital_display(self):
         if self.invested_capital is None:
             return "404"
-        return "{:.2f}".format(self.invested_capital)
+        return f"{self.invested_capital:.2f}"
 
     def get_inflow_or_outflow_total(self, inflow_or_outflow):
         flows = Flow.objects.filter(bank__in=self.banks.all())
@@ -172,7 +177,9 @@ class Depot(models.Model):
         elif inflow_or_outflow == "OUTFLOW":
             flows = flows.filter(flow__lt=0)
         else:
-            raise Exception("inflow_or_outflow must euqal to INFLOW or OUTFLOW.")
+            raise InvalidFlowDirection(
+                "inflow_or_outflow must equal INFLOW or OUTFLOW."
+            )
         flow = flows.aggregate(Sum("flow"))["flow__sum"]
         return float(flow) if flow else 0
 
@@ -197,15 +204,15 @@ class Depot(models.Model):
 
     def get_flow_df(self):
         if not hasattr(self, "flow_df"):
-            statement = """
+            statement = f"""
                 select 
                     date(date) as date,
                     sum(flow) as flow
                 from stocks_flow f
                 join stocks_bank b on f.bank_id=b.id
-                where b.depot_id = {}
+                where b.depot_id = {self.pk}
                 group by date(date)
-            """.format(self.pk)
+            """
             # get the flow df
             df = self.get_df_from_database(statement, ["date", "flow"])
             # set the df
@@ -247,10 +254,10 @@ class Bank(models.Model):
     class Meta:
         verbose_name = "Bank"
         verbose_name_plural = "Banks"
-        ordering = ["name"]
+        ordering = ("name",)
 
     def __str__(self):
-        return "{}".format(self.name)
+        return f"{self.name}"
 
     def get_bucket_value(self) -> float:
         return float(self.balance or 0)
@@ -318,12 +325,12 @@ class Bank(models.Model):
     def get_value_display(self):
         if self.value is None:
             return "404"
-        return "{:.2f}".format(self.value)
+        return f"{self.value:.2f}"
 
     def get_balance_display(self):
         if self.balance is None:
             return "404"
-        return "{:.2f}".format(self.balance)
+        return f"{self.balance:.2f}"
 
     def get_balance_on_date(
         self, date, exclude_flow=None, exclude_trade=None, exclude_dividend=None
@@ -371,7 +378,7 @@ class Bank(models.Model):
 
     def get_value_df(self):
         if not hasattr(self, "value_df"):
-            statement = """
+            statement = f"""
             select 
             date,
             -- flow,
@@ -406,9 +413,9 @@ class Bank(models.Model):
                 from stocks_bank b
                 join stocks_trade t on t.bank_id = b.id
             )
-            where bank_id = {}
+            where bank_id = {self.pk}
             order by date asc
-            """.format(self.pk)
+            """
             self.value_df = utils.get_df_from_database(statement, ["date", "value"])
         return self.value_df
 
@@ -447,7 +454,7 @@ class Stock(models.Model):
     class Meta:
         verbose_name = "Stock"
         verbose_name_plural = "Stocks"
-        ordering = ["name"]
+        ordering = ("name",)
 
     @property
     def no_isin(self):
@@ -458,7 +465,7 @@ class Stock(models.Model):
         return True
 
     def __str__(self):
-        return "{}".format(self.name)
+        return f"{self.name}"
 
     def reset(self, new_price: Union["Price", None] = None):
         self.amount = None
@@ -559,17 +566,17 @@ class Stock(models.Model):
     def get_dividends_display(self) -> str:
         if self.dividends_amount is None:
             return "404"
-        return "{:.2f}".format(self.dividends_amount)
+        return f"{self.dividends_amount:.2f}"
 
     def get_invested_capital_display(self) -> str:
         if self.invested_capital is None:
             return "404"
-        return "{:.2f}".format(self.invested_capital)
+        return f"{self.invested_capital:.2f}"
 
     def get_value_display(self) -> str:
         if self.value is None:
             return "404"
-        return "{:.2f}".format(self.value)
+        return f"{self.value:.2f}"
 
     def get_amount_display(self) -> str:
         if self.amount is None:
@@ -579,12 +586,12 @@ class Stock(models.Model):
     def get_invested_total_display(self) -> str:
         if self.invested_total is None:
             return "404"
-        return "{:.2f}".format(self.invested_total)
+        return f"{self.invested_total:.2f}"
 
     def get_sold_total_display(self) -> str:
         if self.sold_total is None:
             return "404"
-        return "{:.2f}".format(self.sold_total)
+        return f"{self.sold_total:.2f}"
 
     def get_amount_bank(self, bank):
         amount = 0
@@ -617,8 +624,8 @@ class Stock(models.Model):
     def get_top_price_display(self) -> str:
         if self.top_price is None or self.price is None:
             return "404"
-        return "{:.2f}/{:.2f}".format(
-            self.top_price.price, self.top_price.price - self.price.price
+        return (
+            f"{self.top_price.price:.2f}/{self.top_price.price - self.price.price:.2f}"
         )
 
     def get_price_display(self) -> str:
@@ -626,7 +633,7 @@ class Stock(models.Model):
             return "404"
         if self.price.is_old:
             return "OLD"
-        return "{:.2f}".format(self.price.price)
+        return f"{self.price.price:.2f}"
 
     def get_price(self) -> float:
         return float(self.price.price) if self.price else 0
@@ -640,7 +647,7 @@ class Stock(models.Model):
         # it selects trades and dividends and unions them
         # thogether. dividends count as negative flows and
         # so do trades that are no buy trades.
-        statement = """
+        statement = f"""
             select date(date), sum(dividend + money) as flow
             from (
                 select 
@@ -658,10 +665,10 @@ class Stock(models.Model):
                     dividend * -1 as dividend
                 from stocks_dividend s
             )
-            where stock_id = {}
+            where stock_id = {self.pk}
             group by date(date)
             order by date
-        """.format(self.pk)
+        """
         # get and return the dataframe
         df = self.get_df_from_database(statement, columns=["date", "flow"])
         return df
@@ -671,7 +678,7 @@ class Stock(models.Model):
         # negative depending on what kind of trade it is. afterwards
         # it just cumsum over the amount and returns
         # the actual amount of the stock on one particular date.
-        statement = """
+        statement = f"""
             select 
                 date,
                 sum(amount) over (order by date rows between 
@@ -684,25 +691,25 @@ class Stock(models.Model):
                         case when buy_or_sell = 'BUY' then stock_amount 
                         else stock_amount * -1 end as amount
                     from stocks_trade
-                    where stock_id = {}
+                    where stock_id = {self.pk}
                 )
                 group by date(date)
             )
-        """.format(self.pk)
+        """
         # get and return the df
         df = self.get_df_from_database(statement, columns=["date", "amount"])
         return df
 
     def get_price_df(self):
         # this statement retreives all prices and groups them by date.
-        statement = """
+        statement = f"""
             select 
                 date(date) as date, 
                 max(price) as price 
             from stocks_price
-            where isin='{}'
+            where isin='{self.isin}'
             group by date(date)
-        """.format(self.isin)
+        """
         # get and return the df
         df = self.get_df_from_database(statement, ["date", "price"])
         return df
@@ -730,7 +737,7 @@ class PriceFetcher(models.Model):
 
     def __str__(self):
         if self.fetcher_type in ["WEBSITE", "SELENIUM"]:
-            return "{} - {}".format(self.fetcher_type, self.url)
+            return f"{self.fetcher_type} - {self.url}"
         return self.fetcher_type
 
     @property
@@ -747,7 +754,7 @@ class PriceFetcher(models.Model):
             return SeleniumFetcher
         elif self.fetcher_type == "MARKETSTACK":
             return MarketstackFetcher
-        raise ValueError("unknown type {}".format(self.fetcher_type))
+        raise ValueError(f"unknown type {self.fetcher_type}")
 
     @property
     def fetcher_input(
@@ -759,14 +766,12 @@ class PriceFetcher(models.Model):
             return SeleniumFetcherInput(**self.data)
         elif self.fetcher_type == "MARKETSTACK":
             return MarketstackFetcherInput(**self.data)
-        raise ValueError("unknown type {}".format(self.fetcher_type))
+        raise ValueError(f"unknown type {self.fetcher_type}")
 
     @property
     def has_a_current_price(self) -> bool:
         price = Price.objects.filter(isin=self.stock.isin).order_by("-date").first()
-        if price and not price.is_almost_old:
-            return True
-        return False
+        return bool(price and not price.is_almost_old)
 
     def run(self):
         fetcher: Fetcher = self.fetcher_class()
@@ -800,10 +805,10 @@ class Flow(models.Model):
     class Meta:
         verbose_name = "Depot"
         verbose_name_plural = "Depots"
-        ordering = ["-date"]
+        ordering = ("-date",)
 
     def __str__(self):
-        return "{} - {} - {}".format(self.get_date(), self.bank, self.flow)
+        return f"{self.get_date()} - {self.bank} - {self.flow}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -831,10 +836,10 @@ class Dividend(models.Model):
     class Meta:
         verbose_name = "Dividend"
         verbose_name_plural = "Dividends"
-        ordering = ["-date"]
+        ordering = ("-date",)
 
     def __str__(self):
-        return "{} - {} - {}".format(self.stock, self.get_date(), self.dividend)
+        return f"{self.stock} - {self.get_date()} - {self.dividend}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -866,10 +871,10 @@ class Trade(models.Model):
     class Meta:
         verbose_name = "Trade"
         verbose_name_plural = "Trades"
-        ordering = ["-date"]
+        ordering = ("-date",)
 
     def __str__(self):
-        return "{} - {} - {}".format(self.get_date(), self.bank, self.stock)
+        return f"{self.get_date()} - {self.bank} - {self.stock}"
 
     @property
     def price(self) -> Decimal:
@@ -877,7 +882,7 @@ class Trade(models.Model):
 
     @property
     def price_str(self):
-        return "{:.2f} EUR".format(self.price)
+        return f"{self.price:.2f} EUR"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -905,10 +910,10 @@ class Price(models.Model):
     class Meta:
         verbose_name = "Price"
         verbose_name_plural = "Prices"
-        ordering = ["-date"]
+        ordering = ("-date",)
 
     def __str__(self):
-        return "{} - {} - {}".format(self.isin, self.get_date(), self.price)
+        return f"{self.isin} - {self.get_date()} - {self.price}"
 
     @property
     def is_old(self) -> bool:

@@ -18,12 +18,12 @@ def calc_total(user: StandardUser) -> float:
 def build_vtotal(buckets: list[VBucket], total: float) -> dict[str, str]:
     context = {}
     wanted = sum([b.actual_wanted_percentage for b in buckets]) if buckets else 0
-    context["wanted"] = "{:,.2f} %".format(wanted)
+    context["wanted"] = f"{wanted:,.2f} %"
     actual = sum(list_map(buckets, lambda x: x.percentage), 0.0)
-    context["percentage"] = "{:,.2f} %".format(actual)
+    context["percentage"] = f"{actual:,.2f} %"
     diff = (wanted - actual) * total / 100
-    context["diff"] = "{:,.2f} €".format(diff)
-    context["amount"] = "{:,.2f} €".format(total * actual / 100)
+    context["diff"] = f"{diff:,.2f} €"
+    context["amount"] = f"{total * actual / 100:,.2f} €"
     return context
 
 

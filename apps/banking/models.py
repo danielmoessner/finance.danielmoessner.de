@@ -233,11 +233,11 @@ class Account(CoreAccount):
 
     if TYPE_CHECKING:
         changes: QuerySet["Change"]
-        comdirect_import: Union["ComdirectImport", None]
-        csv_import: Union["CsvImport", None]
+        comdirect_import: "ComdirectImport" | None
+        csv_import: "CsvImport" | None
 
     class Meta:
-        ordering = ["-changes_count"]
+        ordering = ("-changes_count",)
 
     def __str__(self):
         return f"{self.name}"
@@ -298,7 +298,7 @@ class Account(CoreAccount):
     def get_value_df(self):
         if not hasattr(self, "value_df"):
             # this statement gets the cumulutaive sum of the changes
-            statement = """
+            statement = f"""
                 select
                     date,
                     sum(change) over (order by date rows between 
@@ -308,11 +308,11 @@ class Account(CoreAccount):
                         date(date) as date,
                         sum(change) as change
                     from banking_change
-                    where account_id={}
+                    where account_id={self.pk}
                     group by date(date)
                     order by date
                 );
-            """.format(self.pk)
+            """
             # get and return the df
             df = self.get_df_from_database(statement, ["date", "value"])
             self.value_df = df
@@ -432,13 +432,13 @@ class Category(models.Model):
         # check and exclamation mark
         # https://www.alt-codes.net/arrow_alt_codes.php
         if _amount <= self.monthly_budget:
-            return "✓ {:.0f} €".format(_amount)
-        return "❗ {:.0f} €".format(_amount)
+            return f"✓ {_amount:.0f} €"
+        return f"❗ {_amount:.0f} €"
 
     def get_month_amount(self, month: date) -> Decimal:
         amount = self._get_month_sum().get((month.year, month.month))
         if amount is None or amount >= 0:
-            return Decimal("0")
+            return Decimal(0)
         return abs(amount)
 
     def get_available_budget(self, months: list[date]) -> Decimal | None:
@@ -446,7 +446,7 @@ class Category(models.Model):
             return None
         return self.monthly_budget * len(months) - sum(
             (self.get_month_amount(month) for month in months),
-            Decimal("0"),
+            Decimal(0),
         )
 
     @property
@@ -485,10 +485,10 @@ class Change(models.Model):
         comdirect_import_changes: QuerySet["ComdirectImportChange"]
 
     def __init__(self, *args, **kwargs):
-        super(Change, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def __str__(self):
-        return "{} - {}".format(self.get_date(self.account.depot.user), self.change)
+        return f"{self.get_date(self.account.depot.user)} - {self.change}"
 
     def save(self, *args, **kwargs):
         something_changed = False
@@ -933,9 +933,7 @@ class ComdirectImport(models.Model):
         changes = []
         earliest_change_date: date | None = None
         for _transaction in data.values:
-            if earliest_change_date is None:
-                earliest_change_date = _transaction.bookingDate
-            elif (
+            if earliest_change_date is None or (
                 _transaction.bookingDate
                 and _transaction.bookingDate < earliest_change_date
             ):
@@ -983,7 +981,7 @@ class ComdirectImportChange(models.Model):
     class Meta:
         verbose_name = "Comdirect Import Change"
         verbose_name_plural = "Comdirect Import Changes"
-        ordering = ["-date", "-created_at"]
+        ordering = ("-date", "-created_at")
 
     def __str__(self):
         return f"Comdirect Change for {self.comdirect_import.account.name}"

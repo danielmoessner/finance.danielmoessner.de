@@ -26,7 +26,7 @@ class IndexView(GetUserMixin, TabContextMixin, generic.DetailView):
         return self.get_user().get_active_banking_depot()
 
     def get_context_data(self, **kwargs):
-        context = super(IndexView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context["user"] = self.get_user()
         if self.tab == "stats":
             context["stats"] = self.object.get_stats()
@@ -54,7 +54,7 @@ class IndexView(GetUserMixin, TabContextMixin, generic.DetailView):
             category_averages = {
                 category.pk: sum(
                     (category.get_month_amount(month) for month in months),
-                    Decimal("0"),
+                    Decimal(0),
                 )
                 / len(months)
                 for category in categories
@@ -63,10 +63,9 @@ class IndexView(GetUserMixin, TabContextMixin, generic.DetailView):
                 (category.monthly_budget or 0) for category in categories
             )
             total_available_budget = sum(
-                (category.get_available_budget(months) or 0)
-                for category in categories
+                (category.get_available_budget(months) or 0) for category in categories
             )
-            total_average = sum(category_averages.values(), Decimal("0"))
+            total_average = sum(category_averages.values(), Decimal(0))
             month_totals = [
                 sum(category.get_month_amount(month) for category in categories)
                 for month in months
@@ -122,7 +121,7 @@ class AccountView(GetUserMixin, TabContextMixin, generic.DetailView):
         return str(show + 100)
 
     def get_context_data(self, **kwargs):
-        context = super(AccountView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context["account"] = self.object
         context["import"] = self.object.get_import()
         if self.tab == "stats":
@@ -169,7 +168,7 @@ class CategoryView(GetUserMixin, TabContextMixin, generic.DetailView):
         return Category.objects.filter(depot__in=self.get_user().banking_depots.all())
 
     def get_context_data(self, **kwargs):
-        context = super(CategoryView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context["depot"] = self.object.depot
         context["category"] = self.object
         context["stats"] = self.object.get_stats()

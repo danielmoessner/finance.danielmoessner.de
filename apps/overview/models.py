@@ -35,7 +35,7 @@ class Bucket(models.Model):
 
     @property
     def wanted_percentage_str(self) -> str:
-        return "{:,.2f} %".format(self.wanted_percentage)
+        return f"{self.wanted_percentage:,.2f} %"
 
     def __str__(self):
         return self.name

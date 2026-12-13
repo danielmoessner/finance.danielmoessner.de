@@ -96,7 +96,7 @@ class StandardUser(AbstractUser):
     def create_random_banking_data(self):
         from apps.banking.models import Account, Category, Change, Depot
 
-        name = "Depot {}".format(random.randrange(100, 999))
+        name = f"Depot {random.randrange(100, 999)}"
         depot = Depot.objects.create(name=name, user=self, is_active=True)
         # account
         account1 = Account(depot=depot, name="Bank #1")
@@ -123,8 +123,8 @@ class StandardUser(AbstractUser):
         )
         category3.save()
         # changes
-        changes = list()
-        for i in range(0, 20):
+        changes = []
+        for i in range(20):
             random_number = random.randint(1, 2)
             account = account1 if random_number == 1 else account2
             random_number = random.randint(1, 3)
@@ -137,7 +137,7 @@ class StandardUser(AbstractUser):
             change = random_number
             random_number = random.randint(1, 90)
             date = timezone.now() - timedelta(days=random_number)
-            description = "Change #{}".format(i)
+            description = f"Change #{i}"
             changes.append(
                 Change(
                     account=account,
@@ -159,7 +159,7 @@ class StandardUser(AbstractUser):
         from apps.alternative.forms import FlowForm, ValueForm
         from apps.alternative.models import Alternative, Depot
 
-        name = "Depot {}".format(random.randrange(100, 999))
+        name = f"Depot {random.randrange(100, 999)}"
         depot = Depot.objects.create(name=name, user=self, is_active=True)
 
         # helper create alternative
@@ -319,7 +319,7 @@ class StandardUser(AbstractUser):
             return flow
 
         # depot
-        name = "Depot {}".format(random.randrange(100, 999))
+        name = f"Depot {random.randrange(100, 999)}"
         depot = Depot.objects.create(name=name, user=self, is_active=True)
         # bank
         bank = Bank.objects.create(name="Big Bank", depot=depot)

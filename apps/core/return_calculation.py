@@ -1,5 +1,4 @@
 from datetime import date
-from typing import Union
 
 import numpy as np
 import pandas as pd
@@ -12,7 +11,7 @@ pd.set_option("future.no_silent_downcasting", True)
 #############
 def _get_merged_flow_and_value_df(
     flow_df: pd.DataFrame | None, value_df: pd.DataFrame | None
-) -> Union[pd.DataFrame, None]:
+) -> pd.DataFrame | None:
     # no calculations are possible if on of the dfs is none
     if value_df is None or flow_df is None or value_df.empty or flow_df.empty:
         return None
@@ -40,7 +39,7 @@ def _get_merged_flow_and_value_df(
 
 def get_value_with_flow_df(
     flow_df: pd.DataFrame | None, value_df: pd.DataFrame | None
-) -> Union[pd.DataFrame, None]:
+) -> pd.DataFrame | None:
     # get the right df
     df = _get_merged_flow_and_value_df(flow_df, value_df)
     # stop calculations if something went wrong beforehand
@@ -68,7 +67,7 @@ def get_value_with_flow_df(
 #############
 def get_current_return_df(
     flow_df: pd.DataFrame | None, value_df: pd.DataFrame | None
-) -> Union[pd.DataFrame, None]:
+) -> pd.DataFrame | None:
     if flow_df is None or value_df is None:
         return None
     # get the right df
@@ -84,7 +83,7 @@ def get_current_return_df(
     # init the invested_capital column
     df.loc[:, "invested_capital"] = None
     # calculate the invested capital
-    for i in range(0, df.shape[0]):
+    for i in range(df.shape[0]):
         flow = df.iloc[i, df.columns.get_loc("flow")]
         previous_invested_capital = (
             df.iloc[i - 1, df.columns.get_loc("invested_capital")] if i > 0 else 0

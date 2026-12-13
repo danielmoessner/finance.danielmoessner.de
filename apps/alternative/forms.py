@@ -15,7 +15,7 @@ class DepotForm(forms.ModelForm):
         fields = ("name",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.user = user
 
 
@@ -26,7 +26,7 @@ class DepotSelectForm(forms.Form):
         fields = ("depot",)
 
     def __init__(self, user, *args, **kwargs):
-        super(DepotSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["depot"].queryset = user.alternative_depots.all()
 
 
@@ -47,7 +47,7 @@ class AlternativeForm(forms.ModelForm):
         )
 
     def __init__(self, depot: Depot, *args, **kwargs):
-        super(AlternativeForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.depot = depot
         self.fields["bucket"].queryset = depot.user.buckets.all()
 
@@ -59,7 +59,7 @@ class AlternativeSelectForm(forms.Form):
         fields = ("alternative",)
 
     def __init__(self, depot, *args, **kwargs):
-        super(AlternativeSelectForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["alternative"].queryset = depot.alternatives.all()
 
 
@@ -82,7 +82,7 @@ class ValueForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(ValueForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["alternative"].queryset = depot.alternatives.all()
         self.fields["date"].initial = timezone.now()
 
@@ -156,7 +156,7 @@ class FlowForm(forms.ModelForm):
         )
 
     def __init__(self, depot, *args, **kwargs):
-        super(FlowForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields["alternative"].queryset = depot.alternatives.all()
         self.fields["date"].initial = timezone.now()
 

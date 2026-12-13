@@ -12,5 +12,5 @@ class BucketForm(forms.ModelForm):
         )
 
     def __init__(self, user, *args, **kwargs):
-        super(BucketForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.instance.user = user
