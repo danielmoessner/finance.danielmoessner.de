@@ -16,7 +16,7 @@
         {{ mg.djangoModal('Edit Change', 'editChange') }}
         {{ mg.djangoModal('Delete Change', 'deleteChange') }}
         {{ mg.djangoModal('Add Change', 'addChange') }}
-        {{ mg.djangoModal('Combine Change', 'combineChange') }}
+        {{ mg.djangoModal('Combine Changes', 'combineChange') }}
         {{ mg.djangoModal('Change Category', 'changeCategory') }}
         <div class="table-scroll mb-12"><table class="data-table">
             <thead>
@@ -26,6 +26,7 @@
                             <span class="category-change-selection-count"></span>
                             <span class="category-change-selection-sum"></span>
                             {{ bg.modalButton("Change Category", "#changeCategory", url('banking:bulk_change_category', args=[category.pk]), "category-change-bulk-button") }}
+                            {{ bg.modalButton("Combine Changes", "#combineChange", url('banking:bulk_combine_changes', args=[category.pk]), "category-change-combine-button") }}
                         </div>
                     </th>
                 </tr>
@@ -60,7 +61,6 @@
                         <td class="text-end">{{ change.change }}</td>
                         <td>
                             <div class="flex justify-end gap-1">
-                                {{ bg.modalButton("C", "#combineChange", url("banking:combine_change", args=[change.pk]) ) }}
                                 {{ bg.splitModalButton("Edit", "#editChange", url("banking:edit_change", args=[change.pk]), "Delete", "#deleteChange", url("banking:delete_change", args=[change.pk]), "More change actions") }}
                             </div>
                         </td>

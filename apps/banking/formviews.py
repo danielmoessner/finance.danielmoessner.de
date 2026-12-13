@@ -12,10 +12,10 @@ from apps.banking.forms import (
     AccountForm,
     AccountSelectForm,
     BulkChangeCategoryForm,
+    BulkCombineChangesForm,
     CategoryForm,
     CategorySelectForm,
     ChangeForm,
-    CombineChangeForm,
     ComdirectCompleteLoginForm,
     ComdirectImportChangesForm,
     ComdirectStartLoginForm,
@@ -240,23 +240,24 @@ class DeleteChangeView(GetUserMixin, CustomAjaxDeleteMixin, generic.DeleteView):
     template_name = "symbols/delete_snippet.j2"
 
 
-class CombineChangeView(GetUserMixin, AjaxResponseMixin, generic.FormView):
+class BulkCombineChangesView(GetUserMixin, AjaxResponseMixin, generic.FormView):
     template_name = "symbols/form_snippet.j2"
-    form_class = CombineChangeForm
+    form_class = BulkCombineChangesForm
 
-    def get_primary_change(self):
+    def get_source_category(self):
         return get_object_or_404(
-            Change.objects.select_related("account", "category", "account__depot"),
+            Category.objects,
             pk=self.kwargs["pk"],
-            account__depot__in=self.get_user().banking_depots.all(),
+            depot__in=self.get_user().banking_depots.all(),
         )
 
     def get_form(self, form_class=None):
         if form_class is None:
             form_class = self.get_form_class()
-        primary_change = self.get_primary_change()
-        depot = primary_change.account.depot
-        return form_class(depot, primary_change, **self.get_form_kwargs())
+        kwargs = self.get_form_kwargs()
+        if self.request.method == "GET":
+            kwargs["initial"] = self.request.GET
+        return form_class(self.get_source_category(), **kwargs)
 
 
 class MoneyMoveView(

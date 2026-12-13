@@ -518,6 +518,127 @@ class ViewsTestCase(TestCase):
         other_change.refresh_from_db()
         self.assertEqual(other_change.category, other_category)
 
+    def test_bulk_combine_changes_populates_and_saves_editable_fields(self):
+        self.client.force_login(self.user)
+        depot = self.user.banking_depots.get(is_active=True)
+        account = depot.accounts.first()
+        category = create_category(depot, name="Combine selected")
+        primary_date = timezone.now()
+        primary_change = Change.objects.create(
+            account=account,
+            category=category,
+            date=primary_date,
+            change=Decimal("-12.50"),
+            description="Primary description",
+        )
+        secondary_change = Change.objects.create(
+            account=account,
+            category=category,
+            date=primary_date - timedelta(days=1),
+            change=Decimal("4.25"),
+            description="Secondary description",
+        )
+        unselected_change = Change.objects.create(
+            account=account,
+            category=category,
+            date=primary_date - timedelta(days=2),
+            change=Decimal("3.00"),
+        )
+        url = reverse_lazy("banking:bulk_combine_changes", args=[category.pk])
+        selected_ids = f"{primary_change.pk},{secondary_change.pk}"
+        combined_description = "Primary description -12.50\nSecondary description 4.25"
+
+        form_response = self.client.get(url, {"changes": selected_ids})
+        self.assertEqual(form_response.status_code, 200)
+        form_html = form_response.content.decode()
+        self.assertIn(f'<option value="{account.pk}" selected>', form_html)
+        self.assertIn(f'<option value="{category.pk}" selected>', form_html)
+        self.assertIn('name="change" value="-8.25"', form_html)
+        self.assertIn(combined_description, form_html)
+        self.assertIn(
+            timezone.localtime(primary_date).strftime("%Y-%m-%dT%H:%M"), form_html
+        )
+
+        response = self.client.post(
+            url,
+            {
+                "changes": selected_ids,
+                "account": account.pk,
+                "date": timezone.localtime(primary_date).strftime("%Y-%m-%dT%H:%M"),
+                "change": "-8.25",
+                "category": category.pk,
+                "description": combined_description,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["valid"])
+        combined_change = category.changes.exclude(pk=unselected_change.pk).get()
+        self.assertEqual(combined_change.change, Decimal("-8.25"))
+        self.assertEqual(
+            combined_change.date,
+            timezone.localtime(primary_date).replace(second=0, microsecond=0),
+        )
+        self.assertEqual(combined_change.description, combined_description)
+        self.assertFalse(Change.objects.filter(pk=primary_change.pk).exists())
+        self.assertFalse(Change.objects.filter(pk=secondary_change.pk).exists())
+        self.assertTrue(Change.objects.filter(pk=unselected_change.pk).exists())
+
+    def test_bulk_combine_changes_leaves_account_unselected_when_accounts_differ(self):
+        self.client.force_login(self.user)
+        depot = self.user.banking_depots.get(is_active=True)
+        account = depot.accounts.first()
+        other_account = create_account(depot, name="Other account")
+        category = create_category(depot, name="Combine validation")
+        other_category = create_category(depot, name="Other combine category")
+        primary_change = Change.objects.create(
+            account=account,
+            category=category,
+            date=timezone.now(),
+            change=Decimal("1.00"),
+        )
+        other_change = Change.objects.create(
+            account=other_account,
+            category=other_category,
+            date=timezone.now(),
+            change=Decimal("2.00"),
+        )
+        url = reverse_lazy("banking:bulk_combine_changes", args=[category.pk])
+
+        selected_ids = f"{primary_change.pk},{other_change.pk}"
+        form_response = self.client.get(url, {"changes": selected_ids})
+        self.assertEqual(form_response.status_code, 200)
+        form_html = form_response.content.decode()
+        self.assertEqual(form_html.count('<option value="" selected>'), 2)
+        self.assertIn("1.00\n2.00", form_html)
+        self.assertNotIn(f'<option value="{account.pk}" selected>', form_html)
+        self.assertNotIn(f'<option value="{other_account.pk}" selected>', form_html)
+        self.assertNotIn(f'<option value="{category.pk}" selected>', form_html)
+        self.assertNotIn(f'<option value="{other_category.pk}" selected>', form_html)
+
+        mixed_account_response = self.client.post(
+            url,
+            {
+                "changes": selected_ids,
+                "account": account.pk,
+                "date": timezone.localtime(other_change.date).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+                "change": "3.00",
+                "category": category.pk,
+                "description": "Combined from different categories",
+            },
+        )
+        self.assertTrue(mixed_account_response.json()["valid"])
+        self.assertEqual(category.changes.count(), 1)
+        self.assertEqual(other_category.changes.count(), 0)
+        combined_change = Change.objects.exclude(
+            pk__in=[primary_change.pk, other_change.pk]
+        ).get(category=category)
+        self.assertEqual(combined_change.account, account)
+        self.assertEqual(combined_change.category, category)
+        self.assertEqual(combined_change.change, Decimal("3.00"))
+
 
 class BalanceUpdateTestCase(TestCase):
     def setUp(self):

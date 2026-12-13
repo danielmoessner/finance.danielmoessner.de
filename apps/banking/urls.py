@@ -54,9 +54,9 @@ urlpatterns = [
         name="delete_change",
     ),
     path(
-        "changes/<int:pk>/combine/",
-        formviews.CombineChangeView.as_view(),
-        name="combine_change",
+        "categories/<int:pk>/changes/combine/",
+        formviews.BulkCombineChangesView.as_view(),
+        name="bulk_combine_changes",
     ),
     path(
         "categories/<int:pk>/changes/category/",

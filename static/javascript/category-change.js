@@ -1,20 +1,24 @@
 import { ready } from "./bootstrap.js";
 
 ready(function () {
-  document.querySelectorAll(".category-change-bulk-button").forEach((button) => {
-    button.addEventListener(
-      "click",
-      function () {
-        const selectedIds = Array.from(
-          document.querySelectorAll(".category-change-selection:checked"),
-        ).map((checkbox) => checkbox.value);
-        const actionUrl = new URL(button.dataset.action, window.location.href);
-        actionUrl.searchParams.set("changes", selectedIds.join(","));
-        button.dataset.action = actionUrl.pathname + actionUrl.search;
-      },
-      { capture: true },
-    );
-  });
+  document
+    .querySelectorAll(
+      ".category-change-bulk-button, .category-change-combine-button",
+    )
+    .forEach((button) => {
+      button.addEventListener(
+        "click",
+        function () {
+          const selectedIds = Array.from(
+            document.querySelectorAll(".category-change-selection:checked"),
+          ).map((checkbox) => checkbox.value);
+          const actionUrl = new URL(button.dataset.action, window.location.href);
+          actionUrl.searchParams.set("changes", selectedIds.join(","));
+          button.dataset.action = actionUrl.pathname + actionUrl.search;
+        },
+        { capture: true },
+      );
+    });
 });
 
 ready(function () {
@@ -40,6 +44,8 @@ ready(function () {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(sumInCents / 100)} €`;
+    toolbar.querySelector(".category-change-combine-button").disabled =
+      selected.length < 2;
     selectAll.checked = selected.length === checkboxes.length;
     selectAll.indeterminate =
       selected.length > 0 && selected.length < checkboxes.length;

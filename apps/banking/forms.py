@@ -1,11 +1,11 @@
 import json
 from datetime import datetime, timedelta
+from decimal import Decimal
 
 import pandas as pd
 from django import forms
 from django.contrib.sessions.backends.base import SessionBase
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 
 from apps.banking.models import (
@@ -201,146 +201,94 @@ class BulkChangeCategoryForm(forms.Form):
         return changes
 
 
-class CombineChangeForm(forms.Form):
-    SEPARATOR_VALUE = "__current_change_separator__"
+class BulkCombineChangesForm(ChangeForm):
+    changes = forms.CharField(widget=forms.HiddenInput)
 
-    other_change = forms.ChoiceField(
-        widget=forms.Select,
-        choices=[],
-        label="Combine with",
-    )
-    description = forms.CharField(
-        required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
-    )
+    def __init__(self, source_category: Category, *args, **kwargs):
+        self.source_category = source_category
+        data = kwargs.get("data", args[0] if args else None)
+        raw_changes = (
+            data.get("changes")
+            if data is not None
+            else kwargs.get("initial", {}).get("changes", "")
+        )
+        selected_changes = self._get_selected_changes(raw_changes)
+        initial = kwargs.get("initial")
+        if initial is None:
+            initial = {}
+        elif hasattr(initial, "dict"):
+            initial = initial.dict()
+        else:
+            initial = dict(initial)
+        kwargs["initial"] = initial
+        if selected_changes and len(selected_changes) > 1:
+            accounts = {change.account_id for change in selected_changes}
+            categories = {change.category_id for change in selected_changes}
+            if len(accounts) == 1:
+                initial["account"] = selected_changes[0].account_id
+            if len(categories) == 1:
+                initial["category"] = selected_changes[0].category_id
+            initial["date"] = max(change.date for change in selected_changes)
+            initial["change"] = sum(
+                (change.change for change in selected_changes), Decimal(0)
+            )
+            initial["description"] = "\n".join(
+                f"{change.description} {change.change:.2f}".strip()
+                for change in selected_changes
+            )
+        super().__init__(source_category.depot, *args, **kwargs)
 
-    def __init__(self, depot: Depot, primary_change: Change, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.depot = depot
-        self.primary_change = primary_change
-        past_ids, future_ids = self._get_neighboring_change_ids()
-        neighboring_ids = list(reversed(future_ids)) + past_ids
-        neighboring_changes = Change.objects.filter(pk__in=neighboring_ids)
-        self._neighboring_changes_by_id = {
-            str(change.pk): change for change in neighboring_changes
+    def _get_selected_changes(self, value) -> list[Change] | None:
+        try:
+            change_ids = [int(change_id) for change_id in value.split(",")]
+        except (AttributeError, ValueError):
+            return None
+
+        if (
+            not change_ids
+            or any(change_id <= 0 for change_id in change_ids)
+            or len(change_ids) != len(set(change_ids))
+        ):
+            return None
+
+        changes_by_id = {
+            change.pk: change
+            for change in Change.objects.filter(
+                pk__in=change_ids,
+                account__depot=self.source_category.depot,
+            ).select_related("account")
         }
+        if len(changes_by_id) != len(change_ids):
+            return None
+        return [changes_by_id[change_id] for change_id in change_ids]
 
-        choices = [
-            (
-                str(change_id),
-                self._change_option_label(
-                    self._neighboring_changes_by_id[str(change_id)]
-                ),
-            )
-            for change_id in reversed(future_ids)
-            if str(change_id) in self._neighboring_changes_by_id
-        ]
-        if past_ids and future_ids:
-            choices.append(
-                (
-                    self.SEPARATOR_VALUE,
-                    "----- Current Change (not selectable) -----",
-                )
-            )
-        choices.extend(
-            [
-                (
-                    str(change_id),
-                    self._change_option_label(
-                        self._neighboring_changes_by_id[str(change_id)]
-                    ),
-                )
-                for change_id in past_ids
-                if str(change_id) in self._neighboring_changes_by_id
-            ]
-        )
-        self.fields["other_change"].choices = choices
-        self.fields["description"].initial = primary_change.description
-
-    def _get_base_queryset(self):
-        return Change.objects.filter(
-            account=self.primary_change.account,
-            category=self.primary_change.category,
-            account__depot=self.depot,
-        ).exclude(pk=self.primary_change.pk)
-
-    def _get_neighboring_change_ids(self) -> tuple[list[int], list[int]]:
-        base_queryset = self._get_base_queryset()
-
-        past_ids = list(
-            base_queryset.filter(
-                Q(date__lt=self.primary_change.date)
-                | Q(date=self.primary_change.date, pk__lt=self.primary_change.pk)
-            )
-            .order_by("-date", "-pk")
-            .values_list("pk", flat=True)[:15]
-        )
-        future_ids = list(
-            base_queryset.filter(
-                Q(date__gt=self.primary_change.date)
-                | Q(date=self.primary_change.date, pk__gt=self.primary_change.pk)
-            )
-            .order_by("date", "pk")
-            .values_list("pk", flat=True)[:15]
-        )
-
-        return past_ids, future_ids
-
-    def _change_option_label(self, change: Change) -> str:
-        local_date = timezone.localtime(change.date)
-        description = change.description or ""
-        if len(description) > 80:
-            description = f"{description[:80]}..."
-        return (
-            f"{local_date.strftime('%d.%m.%Y %H:%M')}"
-            f" | {change.change} | {description}"
-        )
+    def clean_changes(self):
+        changes = self._get_selected_changes(self.cleaned_data["changes"])
+        if changes is None:
+            raise forms.ValidationError("Please select valid changes.")
+        return changes
 
     def clean(self):
         cleaned_data = super().clean()
-        selected_change_id = cleaned_data.get("other_change")
-        if not selected_change_id:
-            return cleaned_data
-
-        if selected_change_id == self.SEPARATOR_VALUE:
-            self.add_error("other_change", "Please select a change.")
-            return cleaned_data
-
-        other_change = self._neighboring_changes_by_id.get(selected_change_id)
-        if other_change is None:
-            self.add_error("other_change", "Please select a valid neighboring change.")
-            return cleaned_data
-
-        if other_change.account_id != self.primary_change.account_id:
-            self.add_error(
-                "other_change", "Selected change must belong to the same account."
-            )
-            return cleaned_data
-        if other_change.category_id != self.primary_change.category_id:
-            self.add_error(
-                "other_change", "Selected change must belong to the same category."
-            )
-            return cleaned_data
-
-        cleaned_data["other_change"] = other_change
+        changes = cleaned_data.get("changes")
+        if changes is None:
+            self.add_error(None, "Please select at least two valid changes.")
+        elif len(changes) < 2:
+            self.add_error(None, "Please select at least two changes to combine.")
         return cleaned_data
 
     def save(self, commit: bool = True):
-        other_change = self.cleaned_data["other_change"]
-        description = self.cleaned_data.get("description", "")
-        if description == "":
-            description = self.primary_change.description
-
+        changes = self.cleaned_data["changes"]
         with transaction.atomic():
             combined_change = Change.objects.create(
-                account=self.primary_change.account,
-                date=self.primary_change.date,
-                category=self.primary_change.category,
-                change=self.primary_change.change + other_change.change,
-                description=description,
+                account=self.cleaned_data["account"],
+                date=self.cleaned_data["date"],
+                category=self.cleaned_data["category"],
+                change=self.cleaned_data["change"],
+                description=self.cleaned_data["description"],
             )
-            self.primary_change.delete()
-            other_change.delete()
+            for change in changes:
+                change.delete()
 
         return combined_change
 
