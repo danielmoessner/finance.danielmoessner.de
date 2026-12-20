@@ -25,6 +25,11 @@ urlpatterns = [
     path("stocks/delete/", views.DeleteStockView.as_view(), name="delete_stock"),
     # trade
     path("trades/add/", views.AddTradeView.as_view(), name="add_trade"),
+    path(
+        "trades/read-pdf/",
+        views.ReadTradePdfView.as_view(),
+        name="read_trade_pdf",
+    ),
     path("trades/<int:pk>/edit/", views.EditTradeView.as_view(), name="edit_trade"),
     path(
         "trades/<int:pk>/delete/", views.DeleteTradeView.as_view(), name="delete_trade"

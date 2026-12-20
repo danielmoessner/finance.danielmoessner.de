@@ -239,8 +239,22 @@
   .djangoform input[type="file"] {
     display: block;
     width: 100%;
+    padding: 0.375rem 0.75rem;
     font-size: 16px;
     color: var(--color-body);
+    background: var(--color-dark);
+    border: 1px solid var(--color-line);
+    border-radius: 0.375rem;
+  }
+
+  .djangoform input[type="file"]::file-selector-button {
+    margin: -0.375rem 0.75rem -0.375rem -0.75rem;
+    padding: 0.375rem 0.75rem;
+    color: var(--color-body);
+    background: var(--color-line);
+    border: 0;
+    border-right: 1px solid var(--color-line);
+    cursor: pointer;
   }
 
   .djangoform input[type="checkbox"] {
@@ -255,6 +269,13 @@
     outline: 0;
     border-color: #86b7fe;
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+
+  .djangoform :is(input, select, textarea):disabled {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    opacity: 1;
+    cursor: not-allowed;
   }
 
   .djangoform :is(input, textarea)::placeholder {

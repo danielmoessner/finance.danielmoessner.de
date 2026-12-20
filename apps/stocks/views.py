@@ -1,7 +1,7 @@
 import json
 
 from django.contrib import messages
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.views import generic
@@ -36,6 +36,16 @@ from .forms import (
 )
 from .mixins import GetDepotMixin
 from .models import Bank, Depot, Dividend, Flow, Price, PriceFetcher, Stock, Trade
+from .trade_pdf import (
+    TradePdfConfigurationError,
+    TradePdfProviderError,
+    extract_trade_pdf,
+    format_trade_date,
+)
+
+
+class TradePdfMatchError(Exception):
+    pass
 
 
 ###
@@ -447,6 +457,58 @@ class DeleteTradeView(GetUserMixin, CustomAjaxDeleteMixin, generic.DeleteView):
                 depot=self.get_user().get_active_stocks_depot()
             )
         )
+
+
+class ReadTradePdfView(GetUserMixin, GetDepotMixin, generic.View):
+    def post(self, request):
+        uploaded_pdf = request.FILES.get("pdf")
+        if uploaded_pdf is None:
+            return JsonResponse({"error": "No PDF uploaded"}, status=400)
+        if uploaded_pdf.size > 10 * 1024 * 1024:
+            return JsonResponse({"error": "PDF exceeds 10 MB"}, status=400)
+
+        uploaded_pdf.seek(0)
+        pdf_bytes = uploaded_pdf.read()
+        if not pdf_bytes.startswith(b"%PDF-"):
+            return JsonResponse({"error": "Uploaded file is not a PDF"}, status=400)
+
+        try:
+            depot = self.get_depot()
+            extracted = extract_trade_pdf(pdf_bytes, uploaded_pdf.name, depot)
+            if (
+                extracted.bank is not None
+                and not depot.banks.filter(pk=extracted.bank).exists()
+            ):
+                raise TradePdfMatchError("Bank from PDF was not found")
+            if (
+                extracted.stock is not None
+                and not depot.stocks.filter(pk=extracted.stock).exists()
+            ):
+                raise TradePdfMatchError("Stock from PDF was not found")
+            result = {
+                "bank": extracted.bank,
+                "stock": extracted.stock,
+                "date": format_trade_date(extracted.date),
+                "buy_or_sell": extracted.buy_or_sell,
+                "money_amount": (
+                    format(extracted.money_amount, "f")
+                    if extracted.money_amount is not None
+                    else None
+                ),
+                "stock_amount": (
+                    format(extracted.stock_amount, "f")
+                    if extracted.stock_amount is not None
+                    else None
+                ),
+            }
+        except TradePdfConfigurationError as exc:
+            return JsonResponse({"error": str(exc)}, status=503)
+        except TradePdfProviderError as exc:
+            return JsonResponse({"error": str(exc)}, status=502)
+        except TradePdfMatchError as exc:
+            return JsonResponse({"error": str(exc)}, status=422)
+
+        return JsonResponse(result)
 
 
 def test_view(request):

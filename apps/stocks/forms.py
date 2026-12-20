@@ -1,4 +1,5 @@
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 from pydantic import ValidationError
 
@@ -285,6 +286,17 @@ class DividendForm(forms.ModelForm):
 # Trade
 ###
 class TradeForm(forms.ModelForm):
+    read_from_pdf = forms.FileField(
+        label="Read trade from PDF",
+        required=False,
+        widget=forms.FileInput(
+            attrs={
+                "accept": ".pdf,application/pdf",
+                "data-read-trade-pdf": "",
+                "data-action": reverse_lazy("stocks:read_trade_pdf"),
+            }
+        ),
+    )
     date = forms.DateTimeField(
         widget=forms.DateTimeInput(
             attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
@@ -297,6 +309,7 @@ class TradeForm(forms.ModelForm):
     class Meta:
         model = Trade
         fields = (
+            "read_from_pdf",
             "bank",
             "stock",
             "date",
@@ -310,6 +323,7 @@ class TradeForm(forms.ModelForm):
         self.fields["bank"].queryset = depot.banks.order_by("name")
         self.fields["stock"].queryset = depot.stocks.order_by("name")
         if self.instance.pk:
+            self.fields.pop("read_from_pdf")
             self.fields["bank"].disabled = True
             self.fields["stock"].disabled = True
 

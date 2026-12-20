@@ -139,6 +139,11 @@ EMAIL_PORT = 587
 
 MARKETSTACK_API_KEY = get_secret("MARKETSTACK_API_KEY")
 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", secrets_json.get("OPENAI_API_KEY", ""))
+OPENAI_MODEL = os.getenv(
+    "OPENAI_MODEL", secrets_json.get("OPENAI_MODEL", "gpt-4.1-mini")
+)
+
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 CRONJOBS = [
