@@ -37,13 +37,13 @@ authors = [
 dependencies = [
     "beautifulsoup4==4.15.*",
     "django==6.1.*",
-    "django-debug-toolbar==8.0.*",
+    "django-debug-toolbar>=8.0,<9.1",
     "Jinja2==3.1.*",
     "pandas==3.1.*",
     "pytz==2026.*",
     "requests==2.34.*",
     "pydantic==2.14.*",
-    "selenium==4.54.*",
+    "selenium>=4.54,<4.56",
     "webdriver-manager==4.1.*",
     "pytest==9.2.*",
     "numpy==2.5.*",
@@ -57,9 +57,9 @@ packages = []
 
 [dependency-groups]
 dev = [
-    "django-types==0.24.*",
+    "django-types>=0.24,<0.26",
     "types-requests==2.33.*",
-    "mypy==2.4.*",
+    "mypy>=2.4,<2.6",
     "black==26.*",
     "djlint==1.54.*",
     "ruff==0.*",
